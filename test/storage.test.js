@@ -59,6 +59,14 @@ test('storage returns defaults when nothing is saved', () => {
   assert.equal(data.almanacUnlocked, false);
 });
 
+test('storage preserves almanacUnlocked', () => {
+  const { Store } = installStore({
+    [DATA_KEY]: JSON.stringify({ almanacUnlocked: true, settings: {}, progress: {} })
+  });
+  const data = Store.loadData();
+  assert.equal(data.almanacUnlocked, true);
+});
+
 test('storage saves and loads data, including settings and history', () => {
   const { Store, store } = installStore();
   const data = Store.loadData();

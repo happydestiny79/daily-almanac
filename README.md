@@ -42,14 +42,14 @@ The prototype was also driven in a real browser at phone and desktop sizes: full
 - **Share result:** a concise text summary using the device share sheet when available, with a clipboard fallback.
 - **Content variety:** missing-value math, elapsed-time clock questions, and calendar date arithmetic keep the 20 questions from repeating the same formats.
 - **Accessible Stroop:** the default Pattern mode shows the word filled with stripes, dots, crosshatch, or checker ink, with pattern-labelled options. A Color mode remains available in settings.
-- **Settings:** large/extra-large text, sound, reduced motion, data reset, and a clearly marked Almanac+ placeholder.
+- **Settings:** large/extra-large text, sound, reduced motion, data reset, and an Almanac+ store preview with a clearly labeled local demo unlock.
 - **PWA:** manifest, icons, and a service worker for offline use after the first visit.
 - **Accessibility basics:** semantic buttons, large tap targets, keyboard-focusable controls, `aria-live` feedback, reduced-motion support, and a text-size setting. Stroop defaults to pattern ink with pattern-labelled options; Color mode remains available.
 - **Privacy:** progress, settings, and sessions stay in browser local storage. There is no account, server upload, analytics, or advertising in the prototype. Settings → About links to a plain-language privacy policy.
 
 ## Monetization status
 
-The intended model is a free daily check-in plus a one-time **Almanac+** unlock (full archive, extra station packs, printable pages). The settings screen includes the Almanac+ card, but there is intentionally **no payment flow** in this prototype. That is a product decision, not a missing button: the first vertical slice is about the daily ritual and the feel of the check-in.
+The intended model is a free daily check-in plus a one-time **Almanac+** unlock (full archive, extra station packs, printable pages). Settings now includes an **Almanac+ store preview**: benefits, a one-time price, restore state, and a clearly labeled **Demo unlock** that sets a local-only flag. No real payment or receipt validation is wired yet. A real launch needs a payment/store provider, server-side entitlement verification, restore-purchase handling, and clear terms.
 
 ## Privacy
 

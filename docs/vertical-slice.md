@@ -76,7 +76,7 @@ Planned:
 - No subscription required for the core daily ritual.
 - No ads in the core experience; if ads are added later, keep them out of the check-in itself.
 
-The prototype includes the Almanac+ card but no purchase flow. This is deliberate: the vertical slice validates the ritual before adding a store/payment boundary. A real launch needs a payment provider, restore-purchase handling, and clear terms.
+The prototype includes an **Almanac+ store preview**: benefits, a one-time price, restore state, and a clearly labeled demo unlock that sets a local-only flag. No real payment or receipt validation is wired yet. A real launch needs a store/payment provider, server-side entitlement verification, restore-purchase handling, and clear terms.
 
 ## Accessibility and inclusion
 
@@ -98,16 +98,17 @@ The prototype includes the Almanac+ card but no purchase flow. This is deliberat
 
 ## Verification performed
 
-- `node --test`: 13 engine tests and 7 storage tests, including math answer correctness for normal and missing-value forms, elapsed-clock and date-arithmetic answers, unique options, deterministic dates, calendar single-answer guarantees, pattern Stroop single-correct options, session persistence, and reset.
+- `node --test`: 13 engine tests and 8 storage tests, including math answer correctness for normal and missing-value forms, elapsed-clock and date-arithmetic answers, unique options, deterministic dates, calendar single-answer guarantees, pattern Stroop single-correct options, session persistence, `almanacUnlocked` preservation, and reset.
 - Browser flows: onboarding → 20 questions → results; stats after a stamp with streak/longest-run correction; share text via clipboard fallback; reload resume mid-session; leave/confirm-clear; reset; calendar day details and future/closed states; settings persistence; offline reload through the service worker; mobile 390×844, landscape 844×390, desktop 1280×800; default and extra-large text.
-- Privacy page: Settings → About opens `privacy.html`; the page loads its local content and returns to the app; `sw.js` precaches `privacy.html` under cache v4.
+- Almanac+ store preview: store modal shows benefits and price; Demo unlock persists and changes the settings card to Unlocked; Restore purchases shows the local/locked state; mobile has no horizontal overflow.
+- Privacy page: Settings → About opens `privacy.html`; the page loads its local content and returns to the app; `sw.js` precaches `privacy.html` under cache v5.
 - Layout checks found no horizontal overflow on stats or results at phone width, and no clipped prompt boxes across stations and results.
 
 ## Next steps, in order
 
 1. Complete a screen-reader and low-vision walkthrough of the Pattern Stroop prompt and options.
 2. Decide whether to add analytics; if so, add consent and update the privacy policy before any tracking.
-3. Build the Almanac+ store/purchase flow with restore handling, then test on a sandbox store.
+3. Add a real store/payment provider, receipt validation, and server-side entitlement checks for Almanac+; test in a sandbox store.
 4. Add station packs and more variety within the existing four stations; keep the daily set to about three minutes.
 5. Add optional cloud sync/export if the user wants cross-device history.
 6. Run a small usability test with the target age range, focusing on time-to-completion, perceived difficulty, and whether the stamp feels rewarding without pressure.
