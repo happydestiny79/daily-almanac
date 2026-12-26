@@ -824,6 +824,7 @@
       '<div class="settings-group">' +
       '<h3>About</h3>' +
       '<p class="fineprint">The Daily Almanac. One check-in a day. Made for a calmer, sharper pause.</p>' +
+      '<a class="btn btn-ghost" href="privacy.html">Privacy policy</a>' +
       '</div>' +
       '</section>'
     );

@@ -93,19 +93,20 @@ The prototype includes the Almanac+ card but no purchase flow. This is deliberat
 - **Streak pressure.** Mitigate with gentle copy, a missed day that still preserves history, and no punitive messaging.
 - **Content freshness.** The generated set is deterministic but varied by date; station packs can add variety later without changing the core loop.
 - **Accessibility of Stroop.** Treat colorblind accessibility as a real requirement, not a later afterthought, before broad launch.
-- **Privacy/analytics.** Add a privacy policy and consent/analytics decisions before any tracking or ad network.
+- **Privacy/analytics.** Privacy policy added for the local-only prototype; decide whether to add analytics and, if so, add consent and update the policy before any tracking or ad network.
 - **App-store distribution.** A PWA is the fastest path; native wrappers add store requirements without changing the core app.
 
 ## Verification performed
 
 - `node --test`: 12 engine tests and 7 storage tests, including math answer correctness for normal and missing-value forms, elapsed-clock and date-arithmetic answers, unique options, deterministic dates, calendar single-answer guarantees, session persistence, and reset.
 - Browser flows: onboarding → 20 questions → results; stats after a stamp with streak/longest-run correction; share text via clipboard fallback; reload resume mid-session; leave/confirm-clear; reset; calendar day details and future/closed states; settings persistence; offline reload through the service worker; mobile 390×844, landscape 844×390, desktop 1280×800; default and extra-large text.
+- Privacy page: Settings → About opens `privacy.html`; the page loads its local content and returns to the app; `sw.js` precaches `privacy.html` under cache v4.
 - Layout checks found no horizontal overflow on stats or results at phone width, and no clipped prompt boxes across stations and results.
 
 ## Next steps, in order
 
 1. Add a real accessibility pass, especially a non-color Stroop variant and a screen-reader walkthrough.
-2. Add a lightweight analytics/consent decision and a privacy policy.
+2. Decide whether to add analytics; if so, add consent and update the privacy policy before any tracking.
 3. Build the Almanac+ store/purchase flow with restore handling, then test on a sandbox store.
 4. Add station packs and more variety within the existing four stations; keep the daily set to about three minutes.
 5. Add optional cloud sync/export if the user wants cross-device history.
