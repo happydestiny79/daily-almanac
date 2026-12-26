@@ -44,15 +44,21 @@ The prototype was also driven in a real browser at phone and desktop sizes: full
 - **Settings:** large/extra-large text, sound, reduced motion, data reset, and a clearly marked Almanac+ placeholder.
 - **PWA:** manifest, icons, and a service worker for offline use after the first visit.
 - **Accessibility basics:** semantic buttons, large tap targets, keyboard-focusable controls, `aria-live` feedback, reduced-motion support, and a text-size setting. Stroop uses labeled color swatches, though color discrimination is still part of that station.
+- **Privacy:** progress, settings, and sessions stay in browser local storage. There is no account, server upload, analytics, or advertising in the prototype. Settings → About links to a plain-language privacy policy.
 
 ## Monetization status
 
 The intended model is a free daily check-in plus a one-time **Almanac+** unlock (full archive, extra station packs, printable pages). The settings screen includes the Almanac+ card, but there is intentionally **no payment flow** in this prototype. That is a product decision, not a missing button: the first vertical slice is about the daily ritual and the feel of the check-in.
 
+## Privacy
+
+The app stores progress, settings, and any in-progress session in browser local storage on the device. There is no account, server upload, analytics, or advertising in the prototype. Open **Settings → About → Privacy policy** for the current plain-language policy. Reset all progress removes the local data on that device. If accounts, cloud sync, payments, or tracking are added later, this policy and the consent flow will need to be updated.
+
 ## Project layout
 
 ```text
 index.html                 app shell
+privacy.html                plain-language privacy policy
 styles.css                 paper/ink visual design and responsive layout
 js/engine.js               deterministic puzzle generation, dates, summaries
 js/storage.js              localStorage data/session with memory fallback
@@ -73,7 +79,7 @@ This is a static site and can be hosted on Cloudflare Pages, GitHub Pages, or an
 - The daily key is the device's local date; a user who changes device dates can change their check-in day.
 - There is no cloud sync or account, so progress is per browser/device.
 - The Stroop station relies on color perception; the labels help, but a dedicated colorblind mode or pattern-based variant is a later accessibility pass.
-- There is no analytics or consent flow yet. Add both before any traffic or ad/monetization integration.
+- There is no analytics or ad tracking. The privacy page describes the local-only prototype; if you add tracking, cloud sync, accounts, or payments, add consent and update the policy first.
 - The engine is intentionally small. More stations, larger question pools, and difficulty curves are straightforward additions, but should be balanced against the calm, short ritual.
 
 No external fonts, images, or libraries are used at runtime; the visual design is CSS and inline SVG, and the icon is a local SVG/PNG set.

@@ -1833,3 +1833,35 @@ body.reduce-motion *::after {
     min-height: auto;
   }
 }
+
+/* Privacy page */
+
+.legal {
+  max-width: 720px;
+}
+
+.legal h2 {
+  margin-top: 1.8rem;
+  font-size: 1.45rem;
+}
+
+.legal p,
+.legal li {
+  color: var(--ink-soft);
+}
+
+.legal strong {
+  color: var(--ink);
+}
+
+.legal ul {
+  padding-left: 1.1rem;
+}
+
+.legal .card {
+  margin-top: 1rem;
+}
+
+.legal .fineprint {
+  margin-top: 1.4rem;
+}
