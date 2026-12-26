@@ -1834,6 +1834,53 @@ body.reduce-motion *::after {
   }
 }
 
+/* Accessible Stroop: pattern ink instead of color ink */
+
+.stroop-pattern-word {
+  display: block;
+  width: min(100%, 560px);
+  height: auto;
+  margin: 0 auto;
+}
+
+.option-swatch {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border: 1px solid rgba(43, 38, 32, 0.28);
+  background-color: #f3ecdd;
+  background-size: 14px 14px;
+}
+
+.option-swatch[data-pattern="stripes"] {
+  background-image: repeating-linear-gradient(45deg, #3b342c 0 4px, #f3ecdd 4px 8px);
+}
+
+.option-swatch[data-pattern="dots"] {
+  background-image: radial-gradient(#3b342c 2.5px, transparent 3px);
+}
+
+.option-swatch[data-pattern="crosshatch"] {
+  background-image:
+    repeating-linear-gradient(45deg, #3b342c 0 3px, transparent 3px 7px),
+    repeating-linear-gradient(-45deg, #3b342c 0 3px, transparent 3px 7px);
+}
+
+.option-swatch[data-pattern="checker"] {
+  background-image: conic-gradient(#3b342c 25%, #f3ecdd 0 50%, #3b342c 0 75%, #f3ecdd 0);
+}
+
+@media (max-width: 360px) {
+  .option-swatch {
+    width: 30px;
+    height: 30px;
+  }
+
+  .stroop-pattern-word {
+    width: 100%;
+  }
+}
+
 /* Privacy page */
 
 .legal {

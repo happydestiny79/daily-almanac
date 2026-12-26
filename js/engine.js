@@ -84,6 +84,13 @@
     { id: 'orange', name: 'Orange', hex: '#c06a2e' }
   ];
 
+  const STROOP_PATTERNS = [
+    { id: 'stripes', name: 'Stripes' },
+    { id: 'dots', name: 'Dots' },
+    { id: 'crosshatch', name: 'Crosshatch' },
+    { id: 'checker', name: 'Checker' }
+  ];
+
   const pad2 = (n) => String(n).padStart(2, '0');
 
   function toDateKey(date) {
@@ -299,7 +306,29 @@
     };
   }
 
-  function makeStroopQuestion(rng) {
+  function makeStroopQuestion(rng, mode) {
+    if (mode === 'pattern') {
+      const pattern = pick(rng, STROOP_PATTERNS);
+      const word = pick(rng, STROOP_COLORS);
+      const options = shuffle(rng, STROOP_PATTERNS.map((p) => ({
+        label: p.name,
+        value: p.id,
+        pattern: p.id
+      })));
+      return {
+        type: 'stroop',
+        mode: 'pattern',
+        prompt: {
+          kind: 'stroop',
+          word: word.name.toUpperCase(),
+          pattern: pattern.id,
+          patternName: pattern.name
+        },
+        options: options,
+        correctIndex: options.findIndex((o) => o.value === pattern.id)
+      };
+    }
+
     const ink = pick(rng, STROOP_COLORS);
     const word = pick(rng, STROOP_COLORS.filter((c) => c.id !== ink.id));
     const options = shuffle(rng, STROOP_COLORS.map((c) => ({
@@ -309,6 +338,7 @@
     })));
     return {
       type: 'stroop',
+      mode: 'color',
       prompt: {
         kind: 'stroop',
         word: word.name.toUpperCase(),
@@ -474,7 +504,7 @@
     return makeCalendarArithmeticQuestion(rng);
   }
 
-  function generateQuestions(date) {
+  function generateQuestions(date, stroopMode) {
     const rng = mulberry32(hashString('daily-almanac:' + date));
     const mathRotation = hashString(date) % 5;
     const questions = [];
@@ -485,7 +515,7 @@
         if (r === 0) {
           q = makeMathQuestion(rng, i, mathRotation);
         } else if (r === 1) {
-          q = makeStroopQuestion(rng);
+          q = makeStroopQuestion(rng, stroopMode);
         } else if (r === 2) {
           q = makeClockQuestion(rng, i);
         } else {
@@ -493,10 +523,15 @@
         }
         questions.push({
           type: q.type,
+          mode: q.mode || 'color',
           round: r,
           roundIndex: i,
-          roundTitle: round.title,
-          roundShort: round.short,
+          roundTitle: r === 1
+            ? (stroopMode === 'pattern' ? 'Pattern & Word' : 'Color & Word')
+            : round.title,
+          roundShort: r === 1
+            ? (stroopMode === 'pattern' ? 'Pattern' : 'Stroop')
+            : round.short,
           prompt: q.prompt,
           options: q.options,
           correctIndex: q.correctIndex
@@ -507,10 +542,10 @@
     return questions;
   }
 
-  function generateSession(date) {
+  function generateSession(date, stroopMode) {
     return {
       date: date,
-      questions: generateQuestions(date)
+      questions: generateQuestions(date, stroopMode)
     };
   }
 
@@ -518,11 +553,15 @@
     const total = session.questions.length;
     let correctCount = 0;
     let elapsedMs = 0;
+    const titles = new Map();
+    session.questions.forEach((q) => {
+      titles.set(q.round, { title: q.roundTitle, short: q.roundShort });
+    });
     const byRound = ROUNDS.map((round) => ({
       round: round.number,
       id: round.id,
-      title: round.title,
-      short: round.short,
+      title: (titles.get(round.number) || {}).title || round.title,
+      short: (titles.get(round.number) || {}).short || round.short,
       total: 0,
       correct: 0,
       ms: 0
@@ -589,6 +628,7 @@
     MONTHS: MONTHS,
     ROUNDS: ROUNDS,
     STROOP_COLORS: STROOP_COLORS,
+    STROOP_PATTERNS: STROOP_PATTERNS,
     todayKey: todayKey,
     formatLongToday: formatLongToday,
     formatShortToday: formatShortToday,

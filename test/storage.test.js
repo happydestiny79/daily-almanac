@@ -52,6 +52,7 @@ test('storage returns defaults when nothing is saved', () => {
   assert.equal(data.onboarded, false);
   assert.equal(data.settings.textSize, 'large');
   assert.equal(data.settings.sound, false);
+  assert.equal(data.settings.stroopMode, 'pattern');
   assert.deepEqual(data.progress.days, {});
   assert.equal(data.progress.lastCompletedDate, null);
   assert.equal(data.progress.longestStreak, 0);
@@ -87,7 +88,7 @@ test('storage saves and loads data, including settings and history', () => {
 test('storage normalizes invalid settings and survives corrupted JSON', () => {
   const { Store } = installStore({
     [DATA_KEY]: JSON.stringify({
-      settings: { textSize: 'huge', sound: 'yes', reduceMotion: 1 },
+      settings: { textSize: 'huge', sound: 'yes', reduceMotion: 1, stroopMode: 'rainbow' },
       progress: { days: null, lastCompletedDate: null, longestStreak: '4' }
     })
   });
@@ -95,6 +96,7 @@ test('storage normalizes invalid settings and survives corrupted JSON', () => {
   assert.equal(data.settings.textSize, 'large');
   assert.equal(data.settings.sound, true);
   assert.equal(data.settings.reduceMotion, true);
+  assert.equal(data.settings.stroopMode, 'pattern');
   assert.deepEqual(data.progress.days, {});
   assert.equal(data.progress.longestStreak, 4);
 });

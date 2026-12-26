@@ -35,7 +35,8 @@
       settings: {
         textSize: 'large',
         sound: false,
-        reduceMotion: false
+        reduceMotion: false,
+        stroopMode: 'pattern'
       },
       progress: {
         days: {},
@@ -56,6 +57,9 @@
     }
     data.settings.sound = Boolean(data.settings.sound);
     data.settings.reduceMotion = Boolean(data.settings.reduceMotion);
+    if (data.settings.stroopMode !== 'pattern' && data.settings.stroopMode !== 'color') {
+      data.settings.stroopMode = 'pattern';
+    }
     data.progress = Object.assign(base.progress, raw.progress || {});
     data.progress.days = raw.progress && raw.progress.days && typeof raw.progress.days === 'object'
       ? raw.progress.days

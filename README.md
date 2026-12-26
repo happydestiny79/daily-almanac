@@ -27,7 +27,7 @@ node --test test/storage.test.js
 node --test test/*.test.js
 ```
 
-The engine tests cover deterministic daily generation, date boundaries, correct answers for every math/stroop/clock/calendar item (including missing-value math, elapsed clock prompts, and date arithmetic), and single-correct-option guarantees. The storage tests cover defaults, normalization, corrupt JSON, session save/load, and reset. There are 19 tests in total.
+The engine tests cover deterministic daily generation, date boundaries, correct answers for every math/stroop/clock/calendar item (including missing-value math, elapsed clock prompts, and date arithmetic), single-correct-option guarantees, and pattern Stroop. The storage tests cover defaults, normalization, corrupt JSON, session save/load, and reset. There are 20 tests in total.
 
 The prototype was also driven in a real browser at phone and desktop sizes: full 20-question runs, resume after reload, calendar stamps, settings persistence, offline reload, landscape/portrait layouts, and extra-large text.
 
@@ -41,9 +41,10 @@ The prototype was also driven in a real browser at phone and desktop sizes: full
 - **Stats:** a local record of day streak, days stamped, accuracy, average time, a 14-day chart, per-station totals, and a this-week summary.
 - **Share result:** a concise text summary using the device share sheet when available, with a clipboard fallback.
 - **Content variety:** missing-value math, elapsed-time clock questions, and calendar date arithmetic keep the 20 questions from repeating the same formats.
+- **Accessible Stroop:** the default Pattern mode shows the word filled with stripes, dots, crosshatch, or checker ink, with pattern-labelled options. A Color mode remains available in settings.
 - **Settings:** large/extra-large text, sound, reduced motion, data reset, and a clearly marked Almanac+ placeholder.
 - **PWA:** manifest, icons, and a service worker for offline use after the first visit.
-- **Accessibility basics:** semantic buttons, large tap targets, keyboard-focusable controls, `aria-live` feedback, reduced-motion support, and a text-size setting. Stroop uses labeled color swatches, though color discrimination is still part of that station.
+- **Accessibility basics:** semantic buttons, large tap targets, keyboard-focusable controls, `aria-live` feedback, reduced-motion support, and a text-size setting. Stroop defaults to pattern ink with pattern-labelled options; Color mode remains available.
 - **Privacy:** progress, settings, and sessions stay in browser local storage. There is no account, server upload, analytics, or advertising in the prototype. Settings → About links to a plain-language privacy policy.
 
 ## Monetization status
@@ -58,7 +59,7 @@ The app stores progress, settings, and any in-progress session in browser local 
 
 ```text
 index.html                 app shell
-privacy.html                plain-language privacy policy
+privacy.html               plain-language privacy policy
 styles.css                 paper/ink visual design and responsive layout
 js/engine.js               deterministic puzzle generation, dates, summaries
 js/storage.js              localStorage data/session with memory fallback
@@ -78,7 +79,7 @@ This is a static site and can be hosted on Cloudflare Pages, GitHub Pages, or an
 
 - The daily key is the device's local date; a user who changes device dates can change their check-in day.
 - There is no cloud sync or account, so progress is per browser/device.
-- The Stroop station relies on color perception; the labels help, but a dedicated colorblind mode or pattern-based variant is a later accessibility pass.
+- Stroop defaults to pattern ink so color is not the only cue. Color mode remains available for users who prefer the original task; a full screen-reader walkthrough is still worth completing.
 - There is no analytics or ad tracking. The privacy page describes the local-only prototype; if you add tracking, cloud sync, accounts, or payments, add consent and update the policy first.
 - The engine is intentionally small. More stations, larger question pools, and difficulty curves are straightforward additions, but should be balanced against the calm, short ritual.
 
