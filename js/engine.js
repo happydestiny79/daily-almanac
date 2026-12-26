@@ -1,0 +1,526 @@
+/*
+ * The Daily Almanac — puzzle engine and date helpers.
+ * Pure functions, no DOM access. Deterministic for a given date so a
+ * half-finished session can be resumed exactly.
+ */
+(function (global) {
+  'use strict';
+
+  const DAYS = [
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday'
+  ];
+
+  const MONTHS = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December'
+  ];
+
+  const MONTH_SHORT = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec'
+  ];
+
+  const ROUNDS = [
+    {
+      id: 'math',
+      number: 1,
+      title: 'Quick Math',
+      short: 'Math',
+      instruction: 'Add, subtract, multiply, or divide. Pick the answer that fits.'
+    },
+    {
+      id: 'stroop',
+      number: 2,
+      title: 'Color & Word',
+      short: 'Stroop',
+      instruction: 'Ignore the word. Tap the ink color it is written in.'
+    },
+    {
+      id: 'clock',
+      number: 3,
+      title: 'Clock Work',
+      short: 'Clock',
+      instruction: 'Read the analog clock. Choose the matching digital time.'
+    },
+    {
+      id: 'calendar',
+      number: 4,
+      title: 'Calendar',
+      short: 'Calendar',
+      instruction: 'Work out the day of the week, or find the date that falls on it.'
+    }
+  ];
+
+  const STROOP_COLORS = [
+    { id: 'red', name: 'Red', hex: '#c24b4b' },
+    { id: 'blue', name: 'Blue', hex: '#356b9a' },
+    { id: 'green', name: 'Green', hex: '#3f7a4a' },
+    { id: 'orange', name: 'Orange', hex: '#c06a2e' }
+  ];
+
+  const pad2 = (n) => String(n).padStart(2, '0');
+
+  function toDateKey(date) {
+    return (
+      date.getFullYear() +
+      '-' +
+      pad2(date.getMonth() + 1) +
+      '-' +
+      pad2(date.getDate())
+    );
+  }
+
+  function todayKey() {
+    return toDateKey(new Date());
+  }
+
+  function fromDateKey(key) {
+    const parts = String(key).split('-').map(Number);
+    return Date.UTC(parts[0], parts[1] - 1, parts[2]);
+  }
+
+  function keyFromUTC(ms) {
+    const d = new Date(ms);
+    return (
+      d.getUTCFullYear() +
+      '-' +
+      pad2(d.getUTCMonth() + 1) +
+      '-' +
+      pad2(d.getUTCDate())
+    );
+  }
+
+  function isValidDateKey(key) {
+    if (typeof key !== 'string') return false;
+    const parts = key.split('-');
+    if (parts.length !== 3) return false;
+    const y = Number(parts[0]);
+    const m = Number(parts[1]);
+    const d = Number(parts[2]);
+    if (![y, m, d].every(Number.isInteger)) return false;
+    if (m < 1 || m > 12 || d < 1) return false;
+    const ms = Date.UTC(y, m - 1, d);
+    const dt = new Date(ms);
+    return (
+      dt.getUTCFullYear() === y &&
+      dt.getUTCMonth() === m - 1 &&
+      dt.getUTCDate() === d
+    );
+  }
+
+  function shiftDateKey(key, days) {
+    return keyFromUTC(fromDateKey(key) + days * 86400000);
+  }
+
+  function utcDate(key) {
+    return new Date(fromDateKey(key));
+  }
+
+  function weekdayIndex(key) {
+    return utcDate(key).getUTCDay();
+  }
+
+  function weekdayName(key) {
+    return DAYS[weekdayIndex(key)];
+  }
+
+  function daysInMonth(year, monthIndex) {
+    return new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+  }
+
+  function formatLongDate(key) {
+    const d = utcDate(key);
+    return MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear();
+  }
+
+  function formatShortDate(key) {
+    const d = utcDate(key);
+    return MONTH_SHORT[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear();
+  }
+
+  function formatLongToday(date) {
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    return date.toLocaleDateString(undefined, options);
+  }
+
+  function formatShortToday(date) {
+    return date.toLocaleDateString(undefined, {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric'
+    });
+  }
+
+  function hashString(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function random() {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function randInt(rng, min, max) {
+    return min + Math.floor(rng() * (max - min + 1));
+  }
+
+  function pick(rng, list) {
+    return list[Math.floor(rng() * list.length)];
+  }
+
+  function shuffle(rng, list) {
+    const arr = list.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function uniqueNumericOptions(rng, answer) {
+    const candidates = [
+      answer + 1,
+      answer - 1,
+      answer + 2,
+      answer - 2,
+      answer + 5,
+      answer - 5,
+      answer + 10,
+      answer - 10,
+      answer * 2,
+      Math.floor(answer / 2)
+    ];
+    const distractors = new Set();
+    for (const c of candidates) {
+      if (Number.isInteger(c) && c > 0 && c !== answer) distractors.add(c);
+      if (distractors.size === 6) break;
+    }
+    let pool = shuffle(rng, Array.from(distractors));
+    while (pool.length < 3) {
+      const extra = answer + (pool.length % 2 === 0 ? 3 : -3);
+      if (extra > 0 && extra !== answer) pool.push(extra);
+    }
+    const values = shuffle(rng, [answer].concat(pool.slice(0, 3)));
+    return values.map((value) => ({ label: String(value), value: value }));
+  }
+
+  function makeMathQuestion(rng, slot) {
+    const kinds = shuffle(rng, ['addition', 'subtraction', 'multiplication', 'division']);
+    const kind = kinds[slot % kinds.length];
+    let a;
+    let b;
+    let answer;
+    let symbol;
+
+    if (kind === 'addition') {
+      a = randInt(rng, 12, 99);
+      b = randInt(rng, 12, 99);
+      answer = a + b;
+      symbol = '+';
+    } else if (kind === 'subtraction') {
+      a = randInt(rng, 50, 99);
+      b = randInt(rng, 10, a - 10);
+      answer = a - b;
+      symbol = '−';
+    } else if (kind === 'multiplication') {
+      a = randInt(rng, 2, 12);
+      b = randInt(rng, 2, 12);
+      answer = a * b;
+      symbol = '×';
+    } else {
+      b = randInt(rng, 2, 12);
+      const quotient = randInt(rng, 2, 12);
+      a = b * quotient;
+      answer = quotient;
+      symbol = '÷';
+    }
+
+    const options = uniqueNumericOptions(rng, answer);
+    return {
+      type: 'math',
+      prompt: a + ' ' + symbol + ' ' + b + ' = ?',
+      options: options,
+      correctIndex: options.findIndex((o) => o.value === answer)
+    };
+  }
+
+  function makeStroopQuestion(rng) {
+    const ink = pick(rng, STROOP_COLORS);
+    const word = pick(rng, STROOP_COLORS.filter((c) => c.id !== ink.id));
+    const options = shuffle(rng, STROOP_COLORS.map((c) => ({
+      label: c.name,
+      value: c.id,
+      color: c.hex
+    })));
+    return {
+      type: 'stroop',
+      prompt: {
+        kind: 'stroop',
+        word: word.name.toUpperCase(),
+        inkColor: ink.hex
+      },
+      options: options,
+      correctIndex: options.findIndex((o) => o.value === ink.id)
+    };
+  }
+
+  function format12(hour, minute) {
+    return hour + ':' + pad2(minute);
+  }
+
+  function format12FromMinutes(total) {
+    const normalized = ((total % 720) + 720) % 720;
+    const hour12 = Math.floor(normalized / 60) % 12;
+    const minute = normalized % 60;
+    return (hour12 === 0 ? 12 : hour12) + ':' + pad2(minute);
+  }
+
+  function makeClockQuestion(rng) {
+    const hour = randInt(rng, 1, 12);
+    const minute = pick(rng, [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
+    const correct = format12(hour, minute);
+    const base = ((hour % 12) * 60 + minute) % 720;
+    const labels = new Set([correct]);
+    const offsets = [-30, -20, -15, -10, -5, 5, 10, 15, 20, 30, 45, 60];
+    for (const off of offsets) {
+      labels.add(format12FromMinutes(base + off));
+      if (labels.size === 4) break;
+    }
+    while (labels.size < 4) {
+      labels.add(format12FromMinutes(base + randInt(rng, -45, 45)));
+    }
+    const options = shuffle(rng, Array.from(labels)).map((label) => ({
+      label: label,
+      value: label
+    }));
+    return {
+      type: 'clock',
+      prompt: { kind: 'clock', hour: hour, minute: minute },
+      options: options,
+      correctIndex: options.findIndex((o) => o.label === correct)
+    };
+  }
+
+  function makeCalendarQuestion(rng) {
+    if (rng() < 0.62) {
+      const year = randInt(rng, 2024, 2028);
+      const month = randInt(rng, 0, 11);
+      const day = randInt(rng, 1, daysInMonth(year, month));
+      const key = year + '-' + pad2(month + 1) + '-' + pad2(day);
+      const answer = weekdayName(key);
+      const others = shuffle(rng, DAYS.filter((d) => d !== answer)).slice(0, 3);
+      const options = shuffle(rng, [answer].concat(others)).map((d) => ({
+        label: d,
+        value: d
+      }));
+      return {
+        type: 'calendar',
+        prompt: 'What day of the week was ' + formatLongDate(key) + '?',
+        options: options,
+        correctIndex: options.findIndex((o) => o.value === answer)
+      };
+    }
+
+    const target = pick(rng, DAYS);
+    const year = randInt(rng, 2025, 2028);
+    const month = randInt(rng, 0, 11);
+    const day = randInt(rng, 1, daysInMonth(year, month));
+    const baseKey = year + '-' + pad2(month + 1) + '-' + pad2(day);
+    const baseWD = weekdayName(baseKey);
+    let offset = (DAYS.indexOf(target) - DAYS.indexOf(baseWD) + 7) % 7;
+    if (offset === 0) offset = 7;
+    const targetKey = shiftDateKey(baseKey, offset);
+
+    const dates = new Set([targetKey]);
+    let guard = 0;
+    while (dates.size < 4 && guard < 500) {
+      guard++;
+      const y = randInt(rng, 2025, 2028);
+      const m = randInt(rng, 0, 11);
+      const d = randInt(rng, 1, daysInMonth(y, m));
+      const candidate = y + '-' + pad2(m + 1) + '-' + pad2(d);
+      // Keep exactly one correct option: no distractor may share the target weekday.
+      if (weekdayName(candidate) === target) continue;
+      dates.add(candidate);
+    }
+    const options = shuffle(rng, Array.from(dates)).map((k) => ({
+      label: formatShortDate(k),
+      value: k
+    }));
+    return {
+      type: 'calendar',
+      prompt: 'Which of these dates falls on a ' + target + '?',
+      options: options,
+      correctIndex: options.findIndex((o) => o.value === targetKey)
+    };
+  }
+
+  function generateQuestions(date) {
+    const rng = mulberry32(hashString('daily-almanac:' + date));
+    const questions = [];
+
+    ROUNDS.forEach((round, r) => {
+      for (let i = 0; i < 5; i++) {
+        let q;
+        if (r === 0) {
+          q = makeMathQuestion(rng, i);
+        } else if (r === 1) {
+          q = makeStroopQuestion(rng);
+        } else if (r === 2) {
+          q = makeClockQuestion(rng);
+        } else {
+          q = makeCalendarQuestion(rng);
+        }
+        questions.push({
+          type: q.type,
+          round: r,
+          roundIndex: i,
+          roundTitle: round.title,
+          roundShort: round.short,
+          prompt: q.prompt,
+          options: q.options,
+          correctIndex: q.correctIndex
+        });
+      }
+    });
+
+    return questions;
+  }
+
+  function generateSession(date) {
+    return {
+      date: date,
+      questions: generateQuestions(date)
+    };
+  }
+
+  function summarizeSession(session, answers, completedAt) {
+    const total = session.questions.length;
+    let correctCount = 0;
+    let elapsedMs = 0;
+    const byRound = ROUNDS.map((round) => ({
+      round: round.number,
+      id: round.id,
+      title: round.title,
+      short: round.short,
+      total: 0,
+      correct: 0,
+      ms: 0
+    }));
+
+    session.questions.forEach((q, i) => {
+      const answer = answers[i];
+      if (!answer) return;
+      if (answer.correct) correctCount++;
+      elapsedMs += answer.ms;
+      const bucket = byRound[q.round];
+      if (bucket) {
+        bucket.total++;
+        if (answer.correct) bucket.correct++;
+        bucket.ms += answer.ms;
+      }
+    });
+
+    return {
+      date: session.date,
+      completedAt: completedAt || new Date().toISOString(),
+      total: total,
+      correct: correctCount,
+      accuracy: total ? correctCount / total : 0,
+      elapsedMs: elapsedMs,
+      byRound: byRound
+    };
+  }
+
+  function resultNote(summary) {
+    if (summary.correct === summary.total) {
+      return 'A clean sheet. Every station answered true.';
+    }
+    if (summary.correct >= summary.total * 0.9) {
+      return 'Strong, steady work. A few small wobble, and the day is in the bag.';
+    }
+    if (summary.correct >= summary.total * 0.75) {
+      return 'Solid effort. The calmer path is open.';
+    }
+    return 'A good start. These three minutes still count.';
+  }
+
+  function paceLabel(elapsedMs) {
+    const minutes = elapsedMs / 60000;
+    if (minutes <= 3) return 'Inside the three-minute mark';
+    if (minutes <= 4) return 'A little unhurried';
+    return 'A longer page, still finished';
+  }
+
+  function startOfToday() {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function addDaysISO(dateISO, days) {
+    const d = new Date(dateISO + 'T00:00:00');
+    d.setDate(d.getDate() + days);
+    return d;
+  }
+
+  global.AlmanacEngine = {
+    DAYS: DAYS,
+    MONTHS: MONTHS,
+    ROUNDS: ROUNDS,
+    STROOP_COLORS: STROOP_COLORS,
+    todayKey: todayKey,
+    formatLongToday: formatLongToday,
+    formatShortToday: formatShortToday,
+    formatLongDate: formatLongDate,
+    formatShortDate: formatShortDate,
+    isValidDateKey: isValidDateKey,
+    shiftDateKey: shiftDateKey,
+    weekdayName: weekdayName,
+    generateQuestions: generateQuestions,
+    generateSession: generateSession,
+    summarizeSession: summarizeSession,
+    resultNote: resultNote,
+    paceLabel: paceLabel,
+    startOfToday: startOfToday,
+    addDaysISO: addDaysISO
+  };
+})(window);

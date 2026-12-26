@@ -1,0 +1,111 @@
+# The Daily Almanac — Vertical Slice Brief
+
+## One-line thesis
+
+A three-minute, paper-and-pencil-feeling daily check-in for adults who want a calm mental pause without a subscription, a feed, or a live-ops calendar.
+
+## Why this concept
+
+The brain-training market is dominated by subscription-first apps and game-y distractions. The underserved need is not another puzzle to clear; it is a small, repeatable ritual with large type, a clear end, and a record on a calendar. A daily stamp gives the ritual a concrete reward without punishing the user with aggressive streak mechanics.
+
+The selected concept is deliberately narrow: one check-in per day, four stations, 20 questions, about three minutes. That keeps the build surface small enough to polish and test, while leaving room to add station packs or an archive later.
+
+## Target user
+
+- Roughly 40–75, comfortable with a phone but put off by small text, aggressive timers, and subscription prompts.
+- Wants a few minutes of light cognitive exercise and a sense of completion.
+- Likes paper-and-pencil aesthetics: paper, ink, stamps, calendars, a calm color palette.
+- May play in portrait; the app is built phone-first in portrait with a usable landscape fallback.
+
+## Core loop
+
+1. Open the app. Today's date and current streak are visible.
+2. Begin the daily check-in: four stations, five questions each.
+3. Answer multiple-choice questions with immediate feedback. The session auto-saves.
+4. Finish to receive a stamp, accuracy/time summary, per-station breakdown, and a short encouraging note.
+5. Return on later days to add another stamp. The calendar records the history.
+
+The ritual is voluntary. There is no hard fail state, no energy system, no ad interstitial, and no push notification in this slice.
+
+## Content and difficulty
+
+- **Quick Math:** mixed addition, subtraction, multiplication, and division. Small integers and clean division answers; four unique choices.
+- **Color & Word:** a color name written in a different ink color. The user taps the ink color among four labeled swatches. The word and ink are always different.
+- **Clock Work:** an analog clock with 12-hour times in five-minute increments; the user picks the matching digital time among four choices.
+- **Calendar:** two formats — "What day of the week was [date]?" and "Which of these dates falls on a [weekday]?" The latter guarantees exactly one date with the target weekday.
+
+A given local date produces a deterministic 20-question set. This makes resume reliable and lets the same date be reproduced for testing. Questions are not personalized in this slice.
+
+## Session and state model
+
+```text
+Session (in progress):
+  date, questions[20], index (next question), answers[]
+  Each answer: choiceIndex, correct, ms
+
+Progress (persistent):
+  days[YYYY-MM-DD] = summary
+  lastCompletedDate, longestStreak
+  settings, onboarded, almanacUnlocked
+```
+
+A summary includes total/correct/accuracy, elapsed time, and per-station counts/time. The streak is computed by walking backward through stamped days, so a missed day naturally breaks the run without storing a separate mutable streak counter.
+
+Sessions are stored separately from completed history. Completing a day writes the summary, updates the streak, clears the session, and moves the user to results. Reloading mid-session restores the current question; leaving a session clears it after confirmation.
+
+## Visual and interaction design
+
+- Warm paper background, ink text, deep-green accent, gold details.
+- Serif display headings, clean sans body and answer labels.
+- A single paper sheet centered on a soft desk-like background.
+- Large, generous answer buttons; 2x2 for numeric/color options, single-column for longer date options.
+- Stamp, card, and calendar motifs rather than game icons, particles, or pop-ups.
+- Immediate feedback with both color and an icon/text label, not color alone.
+- Explicit Continue after feedback so the user controls pace; no timed pressure.
+- Reduced-motion support and an extra-large text setting.
+
+The visual direction is intentionally quiet: no sound by default, no confetti, no streak-shaming copy. The stamp on completion is the main reward moment.
+
+## Monetization
+
+Planned:
+
+- Free one check-in per day.
+- One-time Almanac+ unlock: full archive, extra station packs, printable almanac pages.
+- No subscription required for the core daily ritual.
+- No ads in the core experience; if ads are added later, keep them out of the check-in itself.
+
+The prototype includes the Almanac+ card but no purchase flow. This is deliberate: the vertical slice validates the ritual before adding a store/payment boundary. A real launch needs a payment provider, restore-purchase handling, and clear terms.
+
+## Accessibility and inclusion
+
+- Semantic buttons and headings; visible focus states; large touch targets.
+- `aria-live` feedback for correct/incorrect; the clock SVG exposes the time for screen readers.
+- Text-size setting and reduced-motion support.
+- High-contrast ink/paper palette.
+- Stroop remains color-dependent by nature. The options are labeled, but a future pass should add a pattern/shape mode or a separate accessible variant.
+- No audio by default; sound is opt-in.
+
+## Risks and mitigations
+
+- **Low willingness to pay for brain games.** Mitigate with a strong free daily ritual and a one-time unlock for archive/extras rather than a subscription.
+- **Streak pressure.** Mitigate with gentle copy, a missed day that still preserves history, and no punitive messaging.
+- **Content freshness.** The generated set is deterministic but varied by date; station packs can add variety later without changing the core loop.
+- **Accessibility of Stroop.** Treat colorblind accessibility as a real requirement, not a later afterthought, before broad launch.
+- **Privacy/analytics.** Add a privacy policy and consent/analytics decisions before any tracking or ad network.
+- **App-store distribution.** A PWA is the fastest path; native wrappers add store requirements without changing the core app.
+
+## Verification performed
+
+- `node --test`: 10 engine tests and 7 storage tests, including math answer correctness, unique options, deterministic dates, calendar single-answer guarantees, session persistence, and reset.
+- Browser flows: onboarding → 20 questions → results; reload resume mid-session; leave/confirm-clear; reset; calendar day details and future/closed states; settings persistence; offline reload through the service worker; mobile 390×844, landscape 844×390, desktop 1280×800; default and extra-large text.
+- Layout checks found no horizontal overflow, undersized tap targets, or clipped prompt boxes across stations and results.
+
+## Next steps, in order
+
+1. Add a real accessibility pass, especially a non-color Stroop variant and a screen-reader walkthrough.
+2. Add a lightweight analytics/consent decision and a privacy policy.
+3. Build the Almanac+ store/purchase flow with restore handling, then test on a sandbox store.
+4. Add a second calendar challenge type and a small set of station packs; keep the daily set to about three minutes.
+5. Add optional cloud sync/export if the user wants cross-device history.
+6. Run a small usability test with the target age range, focusing on time-to-completion, perceived difficulty, and whether the stamp feels rewarding without pressure.

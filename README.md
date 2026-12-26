@@ -1,0 +1,74 @@
+# The Daily Almanac
+
+A calm, three-minute daily brain check-in built as a small PWA: four stations, 20 quick questions, one stamp for today. It is a vertical slice of the paper-and-pencil almanac concept — no accounts, no subscription nags, and no live-ops content treadmill.
+
+## Run it
+
+Any static file server works. From this directory:
+
+```bash
+python3 -m http.server 8080
+```
+
+Open `http://localhost:8080/`.
+
+The app is plain HTML, CSS, and JavaScript. There is no build step and no third-party runtime dependency.
+
+To test the service worker and offline mode, use `http://` or `https://` (not `file://`).
+
+## Test it
+
+```bash
+node --test test/engine.test.js
+node --test test/storage.test.js
+# or all tests:
+node --test test/*.test.js
+```
+
+The engine tests cover deterministic daily generation, date boundaries, correct answers for every math/stroop/clock/calendar item, and single-correct-option guarantees. The storage tests cover defaults, normalization, corrupt JSON, session save/load, and reset.
+
+The prototype was also driven in a real browser at phone and desktop sizes: full 20-question runs, resume after reload, calendar stamps, settings persistence, offline reload, landscape/portrait layouts, and extra-large text.
+
+## What is in the vertical slice
+
+- **Four stations, 20 questions per day:** Quick Math, Color & Word (Stroop), Clock Work, and Calendar.
+- **One deterministic check-in per local date:** the same date always produces the same 20 questions, so a reload can resume exactly.
+- **Auto-saving session:** partial progress survives a reload; leaving a session clears it with confirmation.
+- **Streak and calendar:** completed dates are stamped; the calendar shows past, today, future, and closed days.
+- **Results:** accuracy, elapsed time, per-station breakdown, a stamp, and an encouraging note.
+- **Settings:** large/extra-large text, sound, reduced motion, data reset, and a clearly marked Almanac+ placeholder.
+- **PWA:** manifest, icons, and a service worker for offline use after the first visit.
+- **Accessibility basics:** semantic buttons, large tap targets, keyboard-focusable controls, `aria-live` feedback, reduced-motion support, and a text-size setting. Stroop uses labeled color swatches, though color discrimination is still part of that station.
+
+## Monetization status
+
+The intended model is a free daily check-in plus a one-time **Almanac+** unlock (full archive, extra station packs, printable pages). The settings screen includes the Almanac+ card, but there is intentionally **no payment flow** in this prototype. That is a product decision, not a missing button: the first vertical slice is about the daily ritual and the feel of the check-in.
+
+## Project layout
+
+```text
+index.html                 app shell
+styles.css                 paper/ink visual design and responsive layout
+js/engine.js               deterministic puzzle generation, dates, summaries
+js/storage.js              localStorage data/session with memory fallback
+js/app.js                   routing, session flow, settings, calendar, modal/toast
+manifest.webmanifest        PWA manifest
+sw.js                       offline cache
+assets/icons/               app icon, PNGs, and SVG source
+test/                       node:test engine and storage suites
+docs/vertical-slice.md      scope, design decisions, and next steps
+```
+
+## Deploy
+
+This is a static site and can be hosted on Cloudflare Pages, GitHub Pages, or any static host. Publish the repository root. Set the production domain, enable HTTPS, and keep the service worker scope at the site root. For app-store distribution later, a Capacitor/Progressive Web App wrapper can be added without changing the app logic.
+
+## Notes and limitations
+
+- The daily key is the device's local date; a user who changes device dates can change their check-in day.
+- There is no cloud sync or account, so progress is per browser/device.
+- The Stroop station relies on color perception; the labels help, but a dedicated colorblind mode or pattern-based variant is a later accessibility pass.
+- There is no analytics or consent flow yet. Add both before any traffic or ad/monetization integration.
+- The engine is intentionally small. More stations, larger question pools, and difficulty curves are straightforward additions, but should be balanced against the calm, short ritual.
+
+No external fonts, images, or libraries are used at runtime; the visual design is CSS and inline SVG, and the icon is a local SVG/PNG set.
