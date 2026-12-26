@@ -149,6 +149,24 @@ test('stroop options keep the ink color unique and different from the word', () 
   }
 });
 
+test('pattern stroop uses four patterns with one correct option', () => {
+  const patterns = new Set(E.STROOP_PATTERNS.map((p) => p.id));
+  for (let i = 0; i < 300; i++) {
+    const date = new Date(Date.UTC(2021, 0, 1) + i * 86400000).toISOString().slice(0, 10);
+    const session = E.generateSession(date, 'pattern');
+    const qs = session.questions.filter((q) => q.mode === 'pattern');
+    assert.equal(qs.length, 5, date);
+    qs.forEach((q) => {
+      assert.ok(patterns.has(q.prompt.pattern), q.prompt.pattern);
+      assert.ok(q.options.every((o) => o.pattern && patterns.has(o.pattern)), q.prompt.pattern);
+      assert.equal(new Set(q.options.map((o) => o.pattern)).size, 4, q.prompt.pattern);
+      assert.equal(q.options.filter((o) => o.pattern === q.prompt.pattern).length, 1, q.prompt.pattern);
+      assert.equal(q.options[q.correctIndex].pattern, q.prompt.pattern);
+      assert.ok(q.prompt.word.length > 0);
+    });
+  }
+});
+
 test('clock prompts have exactly one matching digital option', () => {
   for (let i = 0; i < 300; i++) {
     const date = new Date(Date.UTC(2022, 0, 1) + i * 86400000).toISOString().slice(0, 10);

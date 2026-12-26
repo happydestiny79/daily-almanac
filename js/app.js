@@ -156,6 +156,26 @@
     );
   }
 
+  const PATTERN_SHAPES = {
+    stripes: '<path d="M-8 8 L8 -8 M-8 20 L8 4 M8 12 L16 -4 M8 28 L16 20" stroke="#3b342c" stroke-width="7"></path>',
+    dots: '<circle cx="6" cy="6" r="3.4" fill="#3b342c"></circle><circle cx="18" cy="18" r="3.4" fill="#3b342c"></circle>',
+    crosshatch: '<path d="M-8 8 L8 -8 M-8 20 L8 4 M8 12 L16 -4 M8 28 L16 20 M-8 20 L8 8 M-8 32 L8 20 M8 20 L16 8 M8 36 L16 24" stroke="#3b342c" stroke-width="4"></path>',
+    checker: '<rect width="12" height="12" fill="#3b342c"></rect><rect x="12" y="12" width="12" height="12" fill="#3b342c"></rect>'
+  };
+
+  function patternWordSVG(word, patternId, patternName, roundIndex) {
+    const id = 'stroop-pattern-' + patternId + '-' + (roundIndex + 1);
+    return (
+      '<svg class="stroop-pattern-word" viewBox="0 0 420 180" role="img" aria-label="The word ' + esc(word) + ' written in ' + esc(patternName) + '">' +
+      '<defs><pattern id="' + id + '" width="24" height="24" patternUnits="userSpaceOnUse">' +
+      '<rect width="24" height="24" fill="#f3ecdd"></rect>' +
+      (PATTERN_SHAPES[patternId] || '') +
+      '</pattern></defs>' +
+      '<text x="210" y="126" text-anchor="middle" font-family="Georgia, Times New Roman, serif" font-size="96" font-weight="700" fill="url(#' + id + ')">' + esc(word) + '</text>' +
+      '</svg>'
+    );
+  }
+
   function applySettings() {
     document.documentElement.dataset.textSize = state.data.settings.textSize;
     document.body.classList.toggle('reduce-motion', Boolean(state.data.settings.reduceMotion));
@@ -173,13 +193,15 @@
       if (index === correctIndex) classes += ' is-correct';
       else if (index === selectedIndex) classes += ' is-wrong';
     }
-    const dot = q.type === 'stroop'
-      ? '<span class="option-dot" style="background:' + esc(option.color) + '"></span>'
-      : '';
+    const swatch = q.mode === 'pattern'
+      ? '<span class="option-swatch" data-pattern="' + esc(option.pattern) + '" aria-hidden="true"></span>'
+      : q.type === 'stroop'
+        ? '<span class="option-dot" style="background:' + esc(option.color) + '"></span>'
+        : '';
     return (
       '<button class="' + classes + '" data-action="answer" data-index="' + index + '"' +
       (answered ? ' disabled' : '') + '>' +
-      dot +
+      swatch +
       '<span class="option-label">' + esc(option.label) + '</span>' +
       '</button>'
     );
@@ -190,6 +212,13 @@
       return '<div class="prompt-wrap"><div class="prompt-math">' + esc(q.prompt) + '</div></div>';
     }
     if (q.type === 'stroop') {
+      if (q.mode === 'pattern') {
+        return (
+          '<div class="prompt-wrap"><div class="stroop-stage">' +
+          patternWordSVG(q.prompt.word, q.prompt.pattern, q.prompt.patternName, q.roundIndex) +
+          '</div></div>'
+        );
+      }
       return (
         '<div class="prompt-wrap"><div class="stroop-stage">' +
         '<span class="stroop-word" style="color:' + esc(q.prompt.inkColor) + '">' + esc(q.prompt.word) + '</span>' +
@@ -784,6 +813,9 @@
     const sizeButton = (value, label) => (
       '<button class="seg' + (settings.textSize === value ? ' is-active' : '') + '" data-action="text-size" data-value="' + value + '" aria-pressed="' + (settings.textSize === value ? 'true' : 'false') + '">' + label + '</button>'
     );
+    const stroopButton = (value, label) => (
+      '<button class="seg' + (settings.stroopMode === value ? ' is-active' : '') + '" data-action="stroop-mode" data-value="' + value + '" aria-pressed="' + (settings.stroopMode === value ? 'true' : 'false') + '">' + label + '</button>'
+    );
     const switchRow = (action, key, title, description) => (
       '<button class="switch-row" data-action="' + action + '" role="switch" aria-checked="' + (settings[key] ? 'true' : 'false') + '">' +
       '<span class="switch-copy"><strong>' + title + '</strong><small>' + description + '</small></span>' +
@@ -800,6 +832,11 @@
       '<h3>Text size</h3>' +
       '<div class="segmented" role="group" aria-label="Text size">' + sizeButton('large', 'Large') + sizeButton('xlarge', 'Extra large') + '</div>' +
       '<p class="hint">Extra large makes the whole page breathe.</p>' +
+      '</div>' +
+      '<div class="settings-group">' +
+      '<h3>Stroop</h3>' +
+      '<div class="segmented" role="group" aria-label="Stroop mode">' + stroopButton('pattern', 'Pattern') + stroopButton('color', 'Color') + '</div>' +
+      '<p class="hint">Pattern uses shapes instead of color. Recommended for color-vision differences.</p>' +
       '</div>' +
       '<div class="settings-group">' +
       '<h3>Sound</h3>' +
@@ -872,7 +909,7 @@
       return;
     }
     if (existing) Store.clearSession();
-    const session = E.generateSession(day);
+    const session = E.generateSession(day, state.data.settings.stroopMode);
     session.index = 0;
     session.answers = [];
     session.startedAt = new Date().toISOString();
@@ -1059,6 +1096,14 @@
     applySettings();
     render();
     showToast(value === 'xlarge' ? 'Extra large text on' : 'Large text on');
+  }
+
+  function updateStroopMode(value) {
+    if (value !== 'pattern' && value !== 'color') return;
+    state.data.settings.stroopMode = value;
+    Store.saveData(state.data);
+    render();
+    showToast(value === 'pattern' ? 'Pattern Stroop on' : 'Color Stroop on');
   }
 
   function toggleSound() {
@@ -1322,6 +1367,10 @@
     }
     if (action === 'text-size') {
       updateTextSize(target.dataset.value);
+      return;
+    }
+    if (action === 'stroop-mode') {
+      updateStroopMode(target.dataset.value);
       return;
     }
     if (action === 'toggle-sound') {
