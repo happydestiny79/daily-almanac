@@ -847,10 +847,14 @@
       switchRow('toggle-motion', 'reduceMotion', 'Reduce motion', 'Calm transitions and no decorative movement.') +
       '</div>' +
       '<div class="settings-group almanac-plus">' +
-      '<div class="plus-head"><h3>Almanac+</h3><span class="pill">One-time unlock</span></div>' +
-      '<p>Full archive, extra station packs, and printable almanac pages.</p>' +
-      '<button class="btn btn-ghost" disabled>Store version coming soon</button>' +
-      '<p class="fineprint">This prototype has no purchase flow.</p>' +
+      '<div class="plus-head"><h3>Almanac+</h3><span class="pill">' + (state.data.almanacUnlocked ? 'Unlocked' : 'One-time unlock') + '</span></div>' +
+      (state.data.almanacUnlocked
+        ? '<p>Full archive, extra station packs, and printable almanac pages are unlocked on this device.</p>' +
+          '<button class="btn btn-ghost" data-action="open-store">Manage store</button>' +
+          '<p class="fineprint">Demo unlock is local-only. A real store build would verify receipts and restore entitlements.</p>'
+        : '<p>Full archive, extra station packs, and printable almanac pages.</p>' +
+          '<button class="btn btn-primary" data-action="open-store">Open store</button>' +
+          '<p class="fineprint">Demo only: no payment is taken in this prototype.</p>') +
       '</div>' +
       '<div class="settings-group">' +
       '<h3>Your data</h3>' +
@@ -865,6 +869,50 @@
       '</div>' +
       '</section>'
     );
+  }
+
+  function storeHTML() {
+    if (state.data.almanacUnlocked) {
+      return '<div class="modal-head"><p class="eyebrow">Almanac+</p><h2>Already unlocked</h2><p>This device has the local demo unlock.</p></div>' +
+        '<p class="modal-fine">A real store build would verify the receipt and restore the entitlement server-side.</p>' +
+        '<div class="modal-actions"><button class="btn btn-ghost" data-action="close-modal">Close</button></div>';
+    }
+    return '<div class="modal-head"><p class="eyebrow">Almanac+</p><h2>One-time unlock</h2><p>Full archive, extra station packs, and printable almanac pages.</p></div>' +
+      '<div class="modal-list">' +
+      '<li><strong>Full archive</strong> — every past check-in.</li>' +
+      '<li><strong>Extra station packs</strong> — more variety without changing the daily ritual.</li>' +
+      '<li><strong>Printable almanac pages</strong> — take the check-in off-screen.</li>' +
+      '</div>' +
+      '<p class="store-price">$4.99 one-time</p>' +
+      '<div class="modal-actions store-actions">' +
+      '<button class="btn btn-ghost" data-action="restore-purchases">Restore purchases</button>' +
+      '<button class="btn btn-primary" data-action="demo-unlock">Demo unlock</button>' +
+      '</div>' +
+      '<p class="modal-fine">Demo only. No payment is taken in this prototype. A real launch needs a store provider, receipt validation, and restore handling.</p>';
+  }
+
+  function openStore() {
+    openModal(storeHTML());
+  }
+
+  function demoUnlock() {
+    state.data.almanacUnlocked = true;
+    Store.saveData(state.data);
+    closeModal();
+    render();
+    showToast('Almanac+ demo unlocked on this device');
+  }
+
+  function restorePurchases() {
+    if (state.data.almanacUnlocked) {
+      openModal('<div class="modal-head"><h2>Almanac+</h2><p>Already unlocked on this device.</p></div>' +
+        '<p class="modal-fine">A real store build would verify the receipt and restore the entitlement server-side.</p>' +
+        '<div class="modal-actions"><button class="btn btn-ghost" data-action="close-modal">Close</button></div>');
+    } else {
+      openModal('<div class="modal-head"><h2>Restore purchases</h2><p>No purchase to restore on this device.</p></div>' +
+        '<p class="modal-fine">This prototype unlocks locally; a real launch would verify a receipt before restoring.</p>' +
+        '<div class="modal-actions"><button class="btn btn-ghost" data-action="close-modal">Close</button></div>');
+    }
   }
 
   function openModal(html) {
@@ -1379,6 +1427,18 @@
     }
     if (action === 'toggle-motion') {
       toggleMotion();
+      return;
+    }
+    if (action === 'open-store') {
+      openStore();
+      return;
+    }
+    if (action === 'demo-unlock') {
+      demoUnlock();
+      return;
+    }
+    if (action === 'restore-purchases') {
+      restorePurchases();
       return;
     }
     if (action === 'reset-data') {

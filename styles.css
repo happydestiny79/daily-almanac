@@ -1597,6 +1597,16 @@ a {
   margin-top: 1.3rem;
 }
 
+.store-price {
+  margin: 1rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.store-actions .btn {
+  flex: 1 1 160px;
+}
+
 /* Toast */
 
 .toast {
