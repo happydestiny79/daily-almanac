@@ -72,6 +72,15 @@
     return minutes + ':' + pad2(seconds);
   }
 
+  function haptic(pattern) {
+    if (!navigator.vibrate) return;
+    try {
+      navigator.vibrate(pattern);
+    } catch (error) {
+      // Haptics are a nice extra, never a requirement.
+    }
+  }
+
   function elapsedMs() {
     if (!state.session) return 0;
     return state.session.answers.reduce((sum, answer) => sum + (answer.ms || 0), 0);
@@ -188,7 +197,10 @@
       );
     }
     if (q.type === 'clock') {
-      return '<div class="prompt-wrap"><div class="clock-stage">' + clockSVG(q.prompt.hour, q.prompt.minute) + '</div></div>';
+      if (q.prompt && q.prompt.kind === 'clock') {
+        return '<div class="prompt-wrap"><div class="clock-stage">' + clockSVG(q.prompt.hour, q.prompt.minute) + '</div></div>';
+      }
+      return '<div class="prompt-wrap"><div class="prompt-text">' + esc(q.prompt) + '</div></div>';
     }
     return '<div class="prompt-wrap"><div class="prompt-text">' + esc(q.prompt) + '</div></div>';
   }
@@ -313,6 +325,7 @@
     else if (state.view === 'session') view.innerHTML = sessionContentHTML();
     else if (state.view === 'calendar') view.innerHTML = calendarHTML();
     else if (state.view === 'settings') view.innerHTML = settingsHTML();
+    else if (state.view === 'stats') view.innerHTML = statsHTML();
     else if (state.view === 'results') view.innerHTML = resultsHTML();
     updateChrome();
   }
@@ -380,6 +393,7 @@
         '<button class="btn btn-primary" data-action="view-result">View result</button>' +
         '<button class="btn btn-ghost" data-action="open-calendar">Calendar</button>' +
         '</div>' +
+        '<div class="home-links"><button class="text-link" data-action="open-stats">Stats</button></div>' +
         '</div>';
     } else if (activeSession) {
       const q = activeSession.questions[Math.min(activeSession.index, TOTAL_QUESTIONS - 1)];
@@ -400,6 +414,7 @@
         '<div class="actions"><button class="btn btn-primary btn-large" data-action="begin">Begin today’s check-in</button></div>' +
         '<div class="home-links">' +
         '<button class="text-link" data-action="how-it-works">How it works</button>' +
+        '<button class="text-link" data-action="open-stats">Stats</button>' +
         '<button class="text-link" data-action="open-calendar">Calendar</button>' +
         '</div>' +
         '</div>';
@@ -467,10 +482,48 @@
         ? '<button class="btn btn-primary" data-action="open-calendar">View calendar</button>' +
           '<button class="btn btn-ghost" data-action="result-home">Back to today</button>'
         : '<button class="btn btn-primary" data-action="calendar-back">Back to calendar</button>') +
+      '<button class="btn btn-ghost" data-action="share-result">Share result</button>' +
       '</div>' +
       '<p class="fineprint center">' + esc(E.paceLabel(r.elapsedMs)) + ' · one stamp per day</p>' +
       '</section>'
     );
+  }
+
+  function resultShareText(r) {
+    const lines = [
+      'The Daily Almanac — ' + E.formatLongDate(r.date),
+      r.correct + '/' + r.total + ' correct · ' + formatDuration(r.elapsedMs)
+    ];
+    if (r.date === today()) lines.push(currentStreak() + '-day streak');
+    if (r.correct === r.total) lines.push('A clean sheet. Every station answered true.');
+    else if (r.correct >= r.total * 0.9) lines.push('Strong, steady work.');
+    else if (r.correct >= r.total * 0.75) lines.push('Solid effort. The calmer path is open.');
+    else lines.push('A good start. These three minutes still count.');
+    return lines.join('\n');
+  }
+
+  function shareResult() {
+    const r = state.result;
+    if (!r) return;
+    const text = resultShareText(r);
+    const fallback = () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Result copied'),
+          () => showToast('Could not copy the result')
+        );
+      } else {
+        showToast('Sharing is not available here');
+      }
+    };
+    if (navigator.share) {
+      navigator.share({ text }).catch((error) => {
+        if (error && error.name === 'AbortError') return;
+        fallback();
+      });
+    } else {
+      fallback();
+    }
   }
 
   function calendarHTML() {
@@ -585,6 +638,142 @@
       '<h3>' + esc(E.formatLongDate(day)) + '</h3>' +
       '<p>This day has passed. The almanac keeps one check-in per day.</p>' +
       '</div>'
+    );
+  }
+
+  function completedDayList() {
+    return Object.keys(state.data.progress.days)
+      .map((key) => ({ key, summary: state.data.progress.days[key] }))
+      .sort((a, b) => a.key.localeCompare(b.key));
+  }
+
+  function lastNDays(count) {
+    const keys = [];
+    for (let i = count - 1; i >= 0; i--) keys.push(E.shiftDateKey(today(), -i));
+    return keys;
+  }
+
+  function statsHTML() {
+    const days = completedDayList();
+    const byKey = Object.fromEntries(days.map((entry) => [entry.key, entry.summary]));
+    const totalDays = days.length;
+    const streak = currentStreak();
+    const longest = state.data.progress.longestStreak || 0;
+    const totalCorrect = days.reduce((sum, entry) => sum + entry.summary.correct, 0);
+    const totalAnswers = days.reduce((sum, entry) => sum + entry.summary.total, 0);
+    const avgAccuracy = totalAnswers ? totalCorrect / totalAnswers : 0;
+    const avgTime = totalDays
+      ? days.reduce((sum, entry) => sum + entry.summary.elapsedMs, 0) / totalDays
+      : 0;
+
+    const last7 = lastNDays(7);
+    const last30 = lastNDays(30);
+    const last7Summaries = last7.map((key) => byKey[key]).filter(Boolean);
+    const last30Summaries = last30.map((key) => byKey[key]).filter(Boolean);
+    const last7Correct = last7Summaries.reduce((sum, summary) => sum + summary.correct, 0);
+    const last7Answers = last7Summaries.reduce((sum, summary) => sum + summary.total, 0);
+    const last7Accuracy = last7Answers ? last7Correct / last7Answers : 0;
+    const last7Time = last7Summaries.length
+      ? last7Summaries.reduce((sum, summary) => sum + summary.elapsedMs, 0) / last7Summaries.length
+      : 0;
+
+    const stations = E.ROUNDS.map((round) => {
+      let correct = 0;
+      let total = 0;
+      days.forEach((entry) => {
+        const row = entry.summary.byRound.find((item) => item.id === round.id);
+        if (row) {
+          correct += row.correct;
+          total += row.total;
+        }
+      });
+      return {
+        id: round.id,
+        short: round.short,
+        title: round.title,
+        correct,
+        total,
+        accuracy: total ? correct / total : 0
+      };
+    });
+    const bestStation = stations.filter((station) => station.total > 0)
+      .sort((a, b) => b.accuracy - a.accuracy)[0];
+
+    const last14 = lastNDays(14);
+    const last14Done = last14.filter((key) => byKey[key]).length;
+    const chart = last14.map((key) => {
+      const summary = byKey[key];
+      const accuracy = summary ? Math.round(summary.accuracy * 100) : 0;
+      const height = summary ? 18 + accuracy * 0.82 : 6;
+      const classes = ['chart-col'];
+      if (summary) classes.push('is-done');
+      if (key === today()) classes.push('is-today');
+      return '<div class="' + classes.join(' ') + '">' +
+        '<div class="chart-track"><span class="chart-fill" style="height:' + height + '%"></span></div>' +
+        '<span class="chart-day">' + Number(key.slice(8, 10)) + '</span>' +
+        '</div>';
+    }).join('');
+
+    const note = totalDays === 0
+      ? 'Your first stamp is a small beginning.'
+      : streak >= 7
+        ? 'A week-long run. The page is filling up.'
+        : totalDays >= 30
+          ? 'Thirty days stamped. That is a real habit.'
+          : 'The calendar remembers every page.';
+    const bestText = bestStation
+      ? 'Best station so far: ' + bestStation.short + ' at ' + Math.round(bestStation.accuracy * 100) + '%.'
+      : 'Finish a few days to see station strengths.';
+    const stationRows = stations.map((station) => {
+      const percent = station.total ? Math.round(station.accuracy * 100) : 0;
+      return '<div class="stats-station">' +
+        '<div class="stats-station-head"><span>' + esc(station.short) + '</span><span>' +
+        (station.total ? station.correct + '/' + station.total : '—') + '</span></div>' +
+        '<div class="bar" aria-hidden="true"><span style="width:' + percent + '%"></span></div>' +
+        '</div>';
+    }).join('');
+    const chartLabel = 'Last 14 days: ' + last14Done + ' stamped days.';
+    const weekText = last7Summaries.length
+      ? last7Summaries.length + ' of the last 7 days stamped.'
+      : 'No stamps in the last 7 days yet.';
+
+    return (
+      '<section class="page stats">' +
+      '<div class="subhead">' +
+      '<button class="icon-btn" data-action="stats-back" aria-label="Back">←</button>' +
+      '<div><p class="eyebrow">Your record</p><h2>Stats</h2></div>' +
+      '</div>' +
+      '<div class="stats-grid">' +
+      '<div class="stat"><strong>' + streak + '</strong><span>Day streak</span></div>' +
+      '<div class="stat"><strong>' + totalDays + '</strong><span>Days stamped</span></div>' +
+      '<div class="stat"><strong>' + Math.round(avgAccuracy * 100) + '%</strong><span>Accuracy</span></div>' +
+      '<div class="stat"><strong>' + formatDuration(avgTime) + '</strong><span>Average time</span></div>' +
+      '</div>' +
+      '<p class="stats-note">' + esc(note) + '</p>' +
+      '<section class="card stats-card">' +
+      '<div class="stats-card-head"><h3>Last 14 days</h3><span>' + last14Done + ' stamped</span></div>' +
+      '<div class="chart" role="img" aria-label="' + esc(chartLabel) + '">' + chart + '</div>' +
+      '<div class="chart-legend"><span>Empty</span><span>Some correct</span><span>Strong</span></div>' +
+      '</section>' +
+      '<section class="card stats-card">' +
+      '<h3>By station</h3>' +
+      '<div class="stats-breakdown">' + stationRows + '</div>' +
+      '<p class="fineprint">' + esc(bestText) + ' Longest run: ' + longest + ' day' + (longest === 1 ? '' : 's') + '.</p>' +
+      '</section>' +
+      '<section class="card stats-card">' +
+      '<h3>This week</h3>' +
+      '<div class="week-summary">' +
+      '<div><strong>' + last7Summaries.length + '</strong><span>of 7 days</span></div>' +
+      '<div><strong>' + Math.round(last7Accuracy * 100) + '%</strong><span>accuracy</span></div>' +
+      '<div><strong>' + formatDuration(last7Time) + '</strong><span>avg time</span></div>' +
+      '</div>' +
+      '<p class="fineprint">' + esc(weekText) + ' Last 30 days: ' + last30Summaries.length + ' stamped.</p>' +
+      '</section>' +
+      '<div class="actions">' +
+      '<button class="btn btn-ghost" data-action="open-calendar">Open calendar</button>' +
+      '<button class="btn btn-primary" data-action="stats-home">Back to today</button>' +
+      '</div>' +
+      '</section>'
     );
   }
 
@@ -708,6 +897,7 @@
     state.answerLock = true;
     state.feedback = { questionIndex: i, selectedIndex: choiceIndex, correct: correct, ms: ms };
     if (correct) Sound.correct(); else Sound.wrong();
+    haptic(correct ? 12 : 30);
     render();
   }
 
@@ -772,8 +962,8 @@
     const summary = E.summarizeSession(state.session, state.session.answers, new Date().toISOString());
     summary.perfect = summary.correct === summary.total;
     summary.note = E.resultNote(summary);
-    const streak = streakThrough(day);
     state.data.progress.days[day] = summary;
+    const streak = streakThrough(day);
     state.data.progress.lastCompletedDate = day;
     state.data.progress.longestStreak = Math.max(state.data.progress.longestStreak, streak);
     Store.saveData(state.data);
@@ -785,6 +975,7 @@
     state.answerLock = false;
     state.view = 'results';
     Sound.stamp();
+    haptic([20, 40, 60]);
   }
 
   function updateChrome() {
@@ -809,6 +1000,12 @@
     state.calendarCursor = new Date(now.getFullYear(), now.getMonth(), 1);
     state.selectedDay = null;
     state.view = 'calendar';
+    render();
+  }
+
+  function openStats() {
+    state.returnView = state.view;
+    state.view = 'stats';
     render();
   }
 
@@ -1046,6 +1243,24 @@
     }
     if (action === 'open-calendar') {
       openCalendar();
+      return;
+    }
+    if (action === 'open-stats') {
+      openStats();
+      return;
+    }
+    if (action === 'stats-back') {
+      state.view = state.returnView || 'home';
+      render();
+      return;
+    }
+    if (action === 'stats-home') {
+      state.view = 'home';
+      render();
+      return;
+    }
+    if (action === 'share-result') {
+      shareResult();
       return;
     }
     if (action === 'calendar-back') {

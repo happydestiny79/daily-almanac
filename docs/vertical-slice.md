@@ -23,16 +23,17 @@ The selected concept is deliberately narrow: one check-in per day, four stations
 2. Begin the daily check-in: four stations, five questions each.
 3. Answer multiple-choice questions with immediate feedback. The session auto-saves.
 4. Finish to receive a stamp, accuracy/time summary, per-station breakdown, and a short encouraging note.
-5. Return on later days to add another stamp. The calendar records the history.
+5. Open Stats for a local record: streak, days stamped, accuracy, average time, a 14-day chart, per-station totals, and a this-week summary.
+6. Share the result as text when it is worth sharing. The calendar keeps the history.
 
 The ritual is voluntary. There is no hard fail state, no energy system, no ad interstitial, and no push notification in this slice.
 
 ## Content and difficulty
 
-- **Quick Math:** mixed addition, subtraction, multiplication, and division. Small integers and clean division answers; four unique choices.
+- **Quick Math:** mixed addition, subtraction, multiplication, division, and missing-value forms (`? + 38 = 61`, `55 − ? = 21`). Small integers and clean division answers; four unique choices.
 - **Color & Word:** a color name written in a different ink color. The user taps the ink color among four labeled swatches. The word and ink are always different.
-- **Clock Work:** an analog clock with 12-hour times in five-minute increments; the user picks the matching digital time among four choices.
-- **Calendar:** two formats — "What day of the week was [date]?" and "Which of these dates falls on a [weekday]?" The latter guarantees exactly one date with the target weekday.
+- **Clock Work:** analog clock reading plus elapsed-time text prompts (“What time will it be 25 minutes after 4:20?”). The user picks the matching digital time among four choices.
+- **Calendar:** three formats — “What day of the week was [date]?”, “Which of these dates falls on a [weekday]?”, and “What date is N days after [date]?” The date-choice and arithmetic formats guarantee exactly one correct option.
 
 A given local date produces a deterministic 20-question set. This makes resume reliable and lets the same date be reproduced for testing. Questions are not personalized in this slice.
 
@@ -97,15 +98,15 @@ The prototype includes the Almanac+ card but no purchase flow. This is deliberat
 
 ## Verification performed
 
-- `node --test`: 10 engine tests and 7 storage tests, including math answer correctness, unique options, deterministic dates, calendar single-answer guarantees, session persistence, and reset.
-- Browser flows: onboarding → 20 questions → results; reload resume mid-session; leave/confirm-clear; reset; calendar day details and future/closed states; settings persistence; offline reload through the service worker; mobile 390×844, landscape 844×390, desktop 1280×800; default and extra-large text.
-- Layout checks found no horizontal overflow, undersized tap targets, or clipped prompt boxes across stations and results.
+- `node --test`: 12 engine tests and 7 storage tests, including math answer correctness for normal and missing-value forms, elapsed-clock and date-arithmetic answers, unique options, deterministic dates, calendar single-answer guarantees, session persistence, and reset.
+- Browser flows: onboarding → 20 questions → results; stats after a stamp with streak/longest-run correction; share text via clipboard fallback; reload resume mid-session; leave/confirm-clear; reset; calendar day details and future/closed states; settings persistence; offline reload through the service worker; mobile 390×844, landscape 844×390, desktop 1280×800; default and extra-large text.
+- Layout checks found no horizontal overflow on stats or results at phone width, and no clipped prompt boxes across stations and results.
 
 ## Next steps, in order
 
 1. Add a real accessibility pass, especially a non-color Stroop variant and a screen-reader walkthrough.
 2. Add a lightweight analytics/consent decision and a privacy policy.
 3. Build the Almanac+ store/purchase flow with restore handling, then test on a sandbox store.
-4. Add a second calendar challenge type and a small set of station packs; keep the daily set to about three minutes.
+4. Add station packs and more variety within the existing four stations; keep the daily set to about three minutes.
 5. Add optional cloud sync/export if the user wants cross-device history.
 6. Run a small usability test with the target age range, focusing on time-to-completion, perceived difficulty, and whether the stamp feels rewarding without pressure.

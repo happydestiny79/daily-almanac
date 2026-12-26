@@ -2,6 +2,8 @@
 
 A calm, three-minute daily brain check-in built as a small PWA: four stations, 20 quick questions, one stamp for today. It is a vertical slice of the paper-and-pencil almanac concept — no accounts, no subscription nags, and no live-ops content treadmill.
 
+Live on GitHub Pages: https://happydestiny79.github.io/daily-almanac/
+
 ## Run it
 
 Any static file server works. From this directory:
@@ -25,7 +27,7 @@ node --test test/storage.test.js
 node --test test/*.test.js
 ```
 
-The engine tests cover deterministic daily generation, date boundaries, correct answers for every math/stroop/clock/calendar item, and single-correct-option guarantees. The storage tests cover defaults, normalization, corrupt JSON, session save/load, and reset.
+The engine tests cover deterministic daily generation, date boundaries, correct answers for every math/stroop/clock/calendar item (including missing-value math, elapsed clock prompts, and date arithmetic), and single-correct-option guarantees. The storage tests cover defaults, normalization, corrupt JSON, session save/load, and reset. There are 19 tests in total.
 
 The prototype was also driven in a real browser at phone and desktop sizes: full 20-question runs, resume after reload, calendar stamps, settings persistence, offline reload, landscape/portrait layouts, and extra-large text.
 
@@ -36,6 +38,9 @@ The prototype was also driven in a real browser at phone and desktop sizes: full
 - **Auto-saving session:** partial progress survives a reload; leaving a session clears it with confirmation.
 - **Streak and calendar:** completed dates are stamped; the calendar shows past, today, future, and closed days.
 - **Results:** accuracy, elapsed time, per-station breakdown, a stamp, and an encouraging note.
+- **Stats:** a local record of day streak, days stamped, accuracy, average time, a 14-day chart, per-station totals, and a this-week summary.
+- **Share result:** a concise text summary using the device share sheet when available, with a clipboard fallback.
+- **Content variety:** missing-value math, elapsed-time clock questions, and calendar date arithmetic keep the 20 questions from repeating the same formats.
 - **Settings:** large/extra-large text, sound, reduced motion, data reset, and a clearly marked Almanac+ placeholder.
 - **PWA:** manifest, icons, and a service worker for offline use after the first visit.
 - **Accessibility basics:** semantic buttons, large tap targets, keyboard-focusable controls, `aria-live` feedback, reduced-motion support, and a text-size setting. Stroop uses labeled color swatches, though color discrimination is still part of that station.

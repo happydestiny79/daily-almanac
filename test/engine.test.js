@@ -24,6 +24,42 @@ function allWrong(session) {
   return answersFor(session, (q) => (q.correctIndex === 0 ? 1 : 0));
 }
 
+function mathValue(prompt) {
+  const missingAdd = prompt.match(/^\?\s*\+\s*(\d+)\s*=\s*(\d+)$/);
+  if (missingAdd) return Number(missingAdd[2]) - Number(missingAdd[1]);
+  const missingSub = prompt.match(/^(\d+)\s*−\s*\?\s*=\s*(\d+)$/);
+  if (missingSub) return Number(missingSub[1]) - Number(missingSub[2]);
+  const m = prompt.match(/(-?\d+)\s*([+−×÷])\s*(-?\d+)\s*=\s*\?/);
+  assert.ok(m, prompt);
+  const a = Number(m[1]);
+  const b = Number(m[3]);
+  return m[2] === '+' ? a + b : m[2] === '−' ? a - b : m[2] === '×' ? a * b : a / b;
+}
+
+const MONTH_INDEX = {
+  January: 0, February: 1, March: 2, April: 3, May: 4, June: 5,
+  July: 6, August: 7, September: 8, October: 9, November: 10, December: 11
+};
+
+function longDateKey(text) {
+  const [month, dayRaw, year] = text.replace(/\.$/, '').split(' ');
+  const day = Number(dayRaw.replace(/,/g, ''));
+  return year + '-' + String(MONTH_INDEX[month] + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+}
+
+function clockTarget(prompt) {
+  if (prompt.hour) {
+    return `${prompt.hour % 12 || 12}:${String(prompt.minute).padStart(2, '0')}`;
+  }
+  const m = prompt.match(/What time will it be (\d+) minutes after (\d+):(\d+)\?/);
+  assert.ok(m, prompt);
+  const base = ((Number(m[2]) % 12) * 60 + Number(m[3])) % 720;
+  const total = (base + Number(m[1])) % 720;
+  const hour = Math.floor(total / 60) % 12;
+  const minute = total % 60;
+  return (hour === 0 ? 12 : hour) + ':' + String(minute).padStart(2, '0');
+}
+
 test('date keys validate and normalize calendar edges', () => {
   assert.equal(E.isValidDateKey('2024-02-29'), true);
   assert.equal(E.isValidDateKey('2023-02-29'), false);
@@ -73,15 +109,29 @@ test('math options always contain the true answer', () => {
     const date = new Date(Date.UTC(2020, 0, 1) + i * 86400000).toISOString().slice(0, 10);
     const session = E.generateSession(date);
     session.questions.filter((q) => q.type === 'math').forEach((q) => {
-      const m = q.prompt.match(/(-?\d+)\s*([+−×÷])\s*(-?\d+)\s*=\s*\?/);
-      assert.ok(m, q.prompt);
-      const a = Number(m[1]);
-      const b = Number(m[3]);
-      const value = m[2] === '+' ? a + b : m[2] === '−' ? a - b : m[2] === '×' ? a * b : a / b;
+      const value = mathValue(q.prompt);
       assert.equal(q.options[q.correctIndex].value, value, q.prompt);
       assert.equal(q.options.filter((o) => o.value === value).length, 1);
     });
   }
+});
+
+test('math questions include missing-value forms and every one is correct', () => {
+  let checked = 0;
+  for (let i = 0; i < 300; i++) {
+    const date = new Date(Date.UTC(2020, 0, 1) + i * 86400000).toISOString().slice(0, 10);
+    const session = E.generateSession(date);
+    const math = session.questions.filter((q) => q.type === 'math');
+    assert.equal(math.length, 5);
+    assert.ok(math.some((q) => q.prompt.includes('? +') || q.prompt.includes('− ?')), math.map((q) => q.prompt).join(' | '));
+    math.forEach((q) => {
+      const value = mathValue(q.prompt);
+      assert.equal(q.options[q.correctIndex].value, value, q.prompt);
+      assert.ok(value > 0, q.prompt);
+      checked++;
+    });
+  }
+  assert.ok(checked > 1000);
 });
 
 test('stroop options keep the ink color unique and different from the word', () => {
@@ -104,12 +154,13 @@ test('clock prompts have exactly one matching digital option', () => {
     const date = new Date(Date.UTC(2022, 0, 1) + i * 86400000).toISOString().slice(0, 10);
     const session = E.generateSession(date);
     session.questions.filter((q) => q.type === 'clock').forEach((q) => {
-      const hour12 = q.prompt.hour % 12 || 12;
-      const target = `${hour12}:${String(q.prompt.minute).padStart(2, '0')}`;
+      const target = clockTarget(q.prompt);
       assert.equal(q.options.filter((o) => o.label === target).length, 1, q.prompt);
       assert.equal(q.options[q.correctIndex].label, target);
-      assert.ok(q.prompt.hour >= 1 && q.prompt.hour <= 12);
-      assert.ok(q.prompt.minute >= 0 && q.prompt.minute < 60);
+      if (q.prompt.hour) {
+        assert.ok(q.prompt.hour >= 1 && q.prompt.hour <= 12);
+        assert.ok(q.prompt.minute >= 0 && q.prompt.minute < 60);
+      }
     });
   }
 });
@@ -144,6 +195,30 @@ test('calendar date-choice questions have exactly one correct date', () => {
     });
   }
   assert.ok(checked > 100, 'expected a good number of date-choice questions');
+});
+
+test('calendar date-arithmetic questions have exactly one correct date', () => {
+  let checked = 0;
+  for (let i = 0; i < 500; i++) {
+    const date = new Date(Date.UTC(2021, 0, 1) + i * 86400000).toISOString().slice(0, 10);
+    const session = E.generateSession(date);
+    const arithmetic = session.questions.filter(
+      (q) => q.type === 'calendar' && q.prompt.startsWith('What date is')
+    );
+    assert.equal(arithmetic.length, 2, date);
+    arithmetic.forEach((q) => {
+      const m = q.prompt.match(/What date is (\d+) days after (.+)\?/);
+      assert.ok(m, q.prompt);
+      const baseISO = longDateKey(m[2]);
+      const expected = E.shiftDateKey(baseISO, Number(m[1]));
+      const matches = q.options.filter((o) => o.value === expected);
+      assert.equal(matches.length, 1, q.prompt);
+      assert.equal(q.options[q.correctIndex].label, matches[0].label);
+      assert.equal(q.options.filter((o) => o.label === matches[0].label).length, 1, q.prompt);
+      checked++;
+    });
+  }
+  assert.ok(checked >= 1000, 'expected a good number of date-arithmetic questions');
 });
 
 test('summarizeSession counts correct answers, time, and per-station totals', () => {

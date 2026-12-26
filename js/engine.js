@@ -242,41 +242,58 @@
     return values.map((value) => ({ label: String(value), value: value }));
   }
 
-  function makeMathQuestion(rng, slot) {
-    const kinds = shuffle(rng, ['addition', 'subtraction', 'multiplication', 'division']);
-    const kind = kinds[slot % kinds.length];
+  function makeMathQuestion(rng, slot, rotation) {
+    const kinds = ['addition', 'subtraction', 'multiplication', 'division', 'missing'];
+    const kind = kinds[(slot + rotation) % kinds.length];
     let a;
     let b;
     let answer;
     let symbol;
+    let prompt;
 
-    if (kind === 'addition') {
+    if (kind === 'missing') {
+      if (rng() < 0.5) {
+        b = randInt(rng, 12, 99);
+        a = randInt(rng, 12, 99);
+        answer = a;
+        prompt = '? + ' + b + ' = ' + (a + b);
+      } else {
+        a = randInt(rng, 50, 99);
+        const difference = randInt(rng, 10, Math.min(40, a - 10));
+        answer = a - difference;
+        prompt = a + ' − ? = ' + difference;
+      }
+    } else if (kind === 'addition') {
       a = randInt(rng, 12, 99);
       b = randInt(rng, 12, 99);
       answer = a + b;
       symbol = '+';
+      prompt = a + ' ' + symbol + ' ' + b + ' = ?';
     } else if (kind === 'subtraction') {
       a = randInt(rng, 50, 99);
       b = randInt(rng, 10, a - 10);
       answer = a - b;
       symbol = '−';
+      prompt = a + ' ' + symbol + ' ' + b + ' = ?';
     } else if (kind === 'multiplication') {
       a = randInt(rng, 2, 12);
       b = randInt(rng, 2, 12);
       answer = a * b;
       symbol = '×';
+      prompt = a + ' ' + symbol + ' ' + b + ' = ?';
     } else {
       b = randInt(rng, 2, 12);
       const quotient = randInt(rng, 2, 12);
       a = b * quotient;
       answer = quotient;
       symbol = '÷';
+      prompt = a + ' ' + symbol + ' ' + b + ' = ?';
     }
 
     const options = uniqueNumericOptions(rng, answer);
     return {
       type: 'math',
-      prompt: a + ' ' + symbol + ' ' + b + ' = ?',
+      prompt: prompt,
       options: options,
       correctIndex: options.findIndex((o) => o.value === answer)
     };
@@ -313,7 +330,36 @@
     return (hour12 === 0 ? 12 : hour12) + ':' + pad2(minute);
   }
 
-  function makeClockQuestion(rng) {
+  function makeClockElapsedQuestion(rng) {
+    const hour = randInt(rng, 1, 12);
+    const minute = pick(rng, [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
+    const base = ((hour % 12) * 60 + minute) % 720;
+    const minutes = randInt(rng, 10, 55);
+    const correct = format12FromMinutes(base + minutes);
+    const labels = new Set([correct]);
+    const offsets = [-30, -20, -15, -10, -5, 5, 10, 15, 20, 30, 45, 60];
+    for (const off of offsets) {
+      labels.add(format12FromMinutes(base + minutes + off));
+      if (labels.size === 4) break;
+    }
+    while (labels.size < 4) {
+      labels.add(format12FromMinutes(base + minutes + randInt(rng, -45, 45)));
+    }
+    const options = shuffle(rng, Array.from(labels)).map((label) => ({
+      label: label,
+      value: label
+    }));
+    return {
+      type: 'clock',
+      prompt: 'What time will it be ' + minutes + ' minutes after ' + format12(hour, minute) + '?',
+      options: options,
+      correctIndex: options.findIndex((o) => o.label === correct)
+    };
+  }
+
+  function makeClockQuestion(rng, slot) {
+    if (slot >= 3) return makeClockElapsedQuestion(rng);
+
     const hour = randInt(rng, 1, 12);
     const minute = pick(rng, [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
     const correct = format12(hour, minute);
@@ -339,26 +385,26 @@
     };
   }
 
-  function makeCalendarQuestion(rng) {
-    if (rng() < 0.62) {
-      const year = randInt(rng, 2024, 2028);
-      const month = randInt(rng, 0, 11);
-      const day = randInt(rng, 1, daysInMonth(year, month));
-      const key = year + '-' + pad2(month + 1) + '-' + pad2(day);
-      const answer = weekdayName(key);
-      const others = shuffle(rng, DAYS.filter((d) => d !== answer)).slice(0, 3);
-      const options = shuffle(rng, [answer].concat(others)).map((d) => ({
-        label: d,
-        value: d
-      }));
-      return {
-        type: 'calendar',
-        prompt: 'What day of the week was ' + formatLongDate(key) + '?',
-        options: options,
-        correctIndex: options.findIndex((o) => o.value === answer)
-      };
-    }
+  function makeCalendarWeekdayQuestion(rng) {
+    const year = randInt(rng, 2024, 2028);
+    const month = randInt(rng, 0, 11);
+    const day = randInt(rng, 1, daysInMonth(year, month));
+    const key = year + '-' + pad2(month + 1) + '-' + pad2(day);
+    const answer = weekdayName(key);
+    const others = shuffle(rng, DAYS.filter((d) => d !== answer)).slice(0, 3);
+    const options = shuffle(rng, [answer].concat(others)).map((d) => ({
+      label: d,
+      value: d
+    }));
+    return {
+      type: 'calendar',
+      prompt: 'What day of the week was ' + formatLongDate(key) + '?',
+      options: options,
+      correctIndex: options.findIndex((o) => o.value === answer)
+    };
+  }
 
+  function makeCalendarChoiceQuestion(rng) {
     const target = pick(rng, DAYS);
     const year = randInt(rng, 2025, 2028);
     const month = randInt(rng, 0, 11);
@@ -393,21 +439,57 @@
     };
   }
 
+  function makeCalendarArithmeticQuestion(rng) {
+    const year = randInt(rng, 2024, 2028);
+    const month = randInt(rng, 0, 11);
+    const day = randInt(rng, 1, daysInMonth(year, month));
+    const baseKey = year + '-' + pad2(month + 1) + '-' + pad2(day);
+    const days = randInt(rng, 3, 30);
+    const targetKey = shiftDateKey(baseKey, days);
+
+    const dates = new Set([targetKey]);
+    let guard = 0;
+    while (dates.size < 4 && guard < 500) {
+      guard++;
+      const y = randInt(rng, 2024, 2028);
+      const m = randInt(rng, 0, 11);
+      const d = randInt(rng, 1, daysInMonth(y, m));
+      dates.add(y + '-' + pad2(m + 1) + '-' + pad2(d));
+    }
+    const options = shuffle(rng, Array.from(dates)).map((k) => ({
+      label: formatShortDate(k),
+      value: k
+    }));
+    return {
+      type: 'calendar',
+      prompt: 'What date is ' + days + ' days after ' + formatLongDate(baseKey) + '?',
+      options: options,
+      correctIndex: options.findIndex((o) => o.value === targetKey)
+    };
+  }
+
+  function makeCalendarQuestion(rng, slot) {
+    if (slot < 2) return makeCalendarWeekdayQuestion(rng);
+    if (slot === 2) return makeCalendarChoiceQuestion(rng);
+    return makeCalendarArithmeticQuestion(rng);
+  }
+
   function generateQuestions(date) {
     const rng = mulberry32(hashString('daily-almanac:' + date));
+    const mathRotation = hashString(date) % 5;
     const questions = [];
 
     ROUNDS.forEach((round, r) => {
       for (let i = 0; i < 5; i++) {
         let q;
         if (r === 0) {
-          q = makeMathQuestion(rng, i);
+          q = makeMathQuestion(rng, i, mathRotation);
         } else if (r === 1) {
           q = makeStroopQuestion(rng);
         } else if (r === 2) {
-          q = makeClockQuestion(rng);
+          q = makeClockQuestion(rng, i);
         } else {
-          q = makeCalendarQuestion(rng);
+          q = makeCalendarQuestion(rng, i);
         }
         questions.push({
           type: q.type,
