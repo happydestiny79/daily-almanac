@@ -355,6 +355,15 @@
     else if (state.view === 'calendar') view.innerHTML = calendarHTML();
     else if (state.view === 'settings') view.innerHTML = settingsHTML();
     else if (state.view === 'stats') view.innerHTML = statsHTML();
+    else if (state.view === 'almanac') {
+      const day = state.selectedDay || today();
+      if (!state.data.progress.days[day]) {
+        state.view = 'calendar';
+        view.innerHTML = calendarHTML();
+      } else {
+        view.innerHTML = almanacHTML(day);
+      }
+    }
     else if (state.view === 'results') view.innerHTML = resultsHTML();
     updateChrome();
   }
@@ -511,9 +520,45 @@
         ? '<button class="btn btn-primary" data-action="open-calendar">View calendar</button>' +
           '<button class="btn btn-ghost" data-action="result-home">Back to today</button>'
         : '<button class="btn btn-primary" data-action="calendar-back">Back to calendar</button>') +
+      '<button class="btn btn-ghost" data-action="view-page">View page</button>' +
       '<button class="btn btn-ghost" data-action="share-result">Share result</button>' +
       '</div>' +
       '<p class="fineprint center">' + esc(E.paceLabel(r.elapsedMs)) + ' · one stamp per day</p>' +
+      '</section>'
+    );
+  }
+
+  function almanacHTML(day) {
+    const summary = state.data.progress.days[day];
+    if (!summary) {
+      state.view = 'calendar';
+      return calendarHTML();
+    }
+    const page = E.buildAlmanacPage(summary);
+    if (!page) {
+      state.view = 'calendar';
+      return calendarHTML();
+    }
+    const stations = page.stations.map((station) => (
+      '<div class="page-station"><span>' + esc(station.title) + '</span><strong>' + station.correct + '/' + station.total + '</strong></div>'
+    )).join('');
+    const isToday = day === today();
+    return (
+      '<section class="page almanac-page">' +
+      '<article class="almanac-sheet">' +
+      '<p class="eyebrow center">The Daily Almanac · Almanac page</p>' +
+      '<p class="page-date">' + esc(page.weekday) + ', ' + esc(page.longDate) + '</p>' +
+      '<p class="page-kicker">' + (isToday ? "Today’s check-in" : 'Almanac page') + '</p>' +
+      '<div class="page-score"><strong>' + page.correct + '/' + page.total + '</strong><span>accuracy</span></div>' +
+      '<div class="page-stations">' + stations + '</div>' +
+      '<p class="page-note">' + esc(page.note) + '</p>' +
+      '<div class="page-stamp" role="img" aria-label="Checked in"><span>Checked in</span><small>' + esc(page.shortDate) + '</small></div>' +
+      '<p class="fineprint center">' + esc(page.pace) + ' · ' + esc(page.elapsedLabel) + '</p>' +
+      '<div class="actions page-actions">' +
+      '<button class="btn btn-ghost" data-action="print-page">Print page</button>' +
+      '<button class="btn btn-primary" data-action="almanac-back">Back</button>' +
+      '</div>' +
+      '</article>' +
       '</section>'
     );
   }
@@ -621,7 +666,10 @@
       '<p class="eyebrow">Today</p>' +
       '<h3>' + esc(E.formatLongToday(new Date())) + '</h3>' +
       '<p>' + (done ? 'Today is stamped. Come back tomorrow for a new page.' : 'Three minutes, four stations, one stamp.') + '</p>' +
+      '<div class="day-detail-actions">' +
       '<button class="btn btn-primary" data-action="select-day" data-day="' + day + '">' + (done ? 'View today’s result' : 'Begin today’s check-in') + '</button>' +
+      (done ? '<button class="btn btn-ghost" data-action="open-page" data-day="' + day + '">View page</button>' : '') +
+      '</div>' +
       '</div>'
     );
   }
@@ -636,7 +684,10 @@
         '<p class="eyebrow">Almanac page</p>' +
         '<h3>' + esc(E.formatLongDate(day)) + '</h3>' +
         '<p>' + summary.correct + '/' + summary.total + ' correct · ' + formatDuration(summary.elapsedMs) + '</p>' +
-        '<button class="btn btn-primary" data-action="day-result" data-day="' + day + '">View result</button>' +
+        '<div class="day-detail-actions">' +
+        '<button class="btn btn-primary" data-action="open-page" data-day="' + day + '">View page</button>' +
+        '<button class="btn btn-ghost" data-action="day-result" data-day="' + day + '">View result</button>' +
+        '</div>' +
         '</div>'
       );
     }
@@ -1117,6 +1168,14 @@
     render();
   }
 
+  function openPage(day) {
+    if (!state.data.progress.days[day]) return;
+    state.returnView = state.view;
+    state.selectedDay = day;
+    state.view = 'almanac';
+    render();
+  }
+
   function dayStart() {
     const day = state.selectedDay || today();
     if (day !== today()) return;
@@ -1406,6 +1465,23 @@
         state.view = 'results';
         render();
       }
+      return;
+    }
+    if (action === 'view-page') {
+      openPage(state.result.date);
+      return;
+    }
+    if (action === 'open-page') {
+      openPage(target.dataset.day);
+      return;
+    }
+    if (action === 'print-page') {
+      window.print();
+      return;
+    }
+    if (action === 'almanac-back') {
+      state.view = state.returnView || 'results';
+      render();
       return;
     }
     if (action === 'result-home') {
