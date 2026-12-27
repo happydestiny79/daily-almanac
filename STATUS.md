@@ -11,7 +11,7 @@ Repo: `happydestiny79/daily-almanac` (public, Pages from `main` root, legacy bui
 - Privacy policy and Settings → About link (PR #3 merged).
 - Almanac pages shelf: home Pages link, newest-first cards, open page/back, responsive grid (PR #6 merged).
 - Playwright smoke: fresh onboarding, two-day pages shelf newest-first/open/back, seeded results with four stations/page entry; CI e2e job (PR #8 merged).
-- PRs #1–#8 all merged; no open PRs before this one.
+- PRs #1–#9 all merged; no open PRs before this one.
 - Tests: 22/22 unit (14 engine + 8 storage) via `npm test` → `node --test test/*.test.js`; 3/3 Playwright smoke on mobile via `npm run test:e2e`.
 - Treat the existing build as locked; do not restyle or rewrite these areas without an approved slice.
 
