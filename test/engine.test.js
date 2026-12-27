@@ -25,6 +25,8 @@ function allWrong(session) {
 }
 
 function mathValue(prompt) {
+  const threeAdd = prompt.match(/^(\d+)\s*\+\s*(\d+)\s*\+\s*(\d+)\s*=\s*\?$/);
+  if (threeAdd) return Number(threeAdd[1]) + Number(threeAdd[2]) + Number(threeAdd[3]);
   const missingAdd = prompt.match(/^\?\s*\+\s*(\d+)\s*=\s*(\d+)$/);
   if (missingAdd) return Number(missingAdd[2]) - Number(missingAdd[1]);
   const missingSub = prompt.match(/^(\d+)\s*−\s*\?\s*=\s*(\d+)$/);
@@ -52,9 +54,17 @@ function clockTarget(prompt) {
     return `${prompt.hour % 12 || 12}:${String(prompt.minute).padStart(2, '0')}`;
   }
   const m = prompt.match(/What time will it be (\d+) minutes after (\d+):(\d+)\?/);
-  assert.ok(m, prompt);
-  const base = ((Number(m[2]) % 12) * 60 + Number(m[3])) % 720;
-  const total = (base + Number(m[1])) % 720;
+  if (m) {
+    const base = ((Number(m[2]) % 12) * 60 + Number(m[3])) % 720;
+    const total = (base + Number(m[1])) % 720;
+    const hour = Math.floor(total / 60) % 12;
+    const minute = total % 60;
+    return (hour === 0 ? 12 : hour) + ':' + String(minute).padStart(2, '0');
+  }
+  const backward = prompt.match(/What time was it (\d+) minutes before (\d+):(\d+)\?/);
+  assert.ok(backward, prompt);
+  const base = ((Number(backward[2]) % 12) * 60 + Number(backward[3])) % 720;
+  const total = ((base - Number(backward[1])) % 720 + 720) % 720;
   const hour = Math.floor(total / 60) % 12;
   const minute = total % 60;
   return (hour === 0 ? 12 : hour) + ':' + String(minute).padStart(2, '0');
@@ -118,20 +128,33 @@ test('math options always contain the true answer', () => {
 
 test('math questions include missing-value forms and every one is correct', () => {
   let checked = 0;
+  const missingPrompts = [];
   for (let i = 0; i < 300; i++) {
     const date = new Date(Date.UTC(2020, 0, 1) + i * 86400000).toISOString().slice(0, 10);
     const session = E.generateSession(date);
     const math = session.questions.filter((q) => q.type === 'math');
     assert.equal(math.length, 5);
-    assert.ok(math.some((q) => q.prompt.includes('? +') || q.prompt.includes('− ?')), math.map((q) => q.prompt).join(' | '));
     math.forEach((q) => {
       const value = mathValue(q.prompt);
       assert.equal(q.options[q.correctIndex].value, value, q.prompt);
       assert.ok(value > 0, q.prompt);
+      if (q.prompt.includes('? +') || q.prompt.includes('− ?')) missingPrompts.push(q.prompt);
       checked++;
     });
   }
+  assert.ok(missingPrompts.length > 100, 'expected a good number of missing-value prompts');
   assert.ok(checked > 1000);
+});
+
+test('math families include three-add and multiply-ten', () => {
+  const prompts = new Set();
+  for (let i = 0; i < 300; i++) {
+    const date = new Date(Date.UTC(2020, 0, 1) + i * 86400000).toISOString().slice(0, 10);
+    const session = E.generateSession(date);
+    session.questions.filter((q) => q.type === 'math').forEach((q) => prompts.add(q.prompt));
+  }
+  assert.ok([...prompts].some((p) => /^\d+ \+ \d+ \+ \d+ = \?$/.test(p)), 'expected a three-add prompt');
+  assert.ok([...prompts].some((p) => /^\d+ × 10 = \?$/.test(p)), 'expected a multiply-ten prompt');
 });
 
 test('stroop options keep the ink color unique and different from the word', () => {
@@ -183,6 +206,21 @@ test('clock prompts have exactly one matching digital option', () => {
   }
 });
 
+test('clock elapsed includes forward and backward prompts', () => {
+  let forward = 0;
+  let backward = 0;
+  for (let i = 0; i < 300; i++) {
+    const date = new Date(Date.UTC(2022, 0, 1) + i * 86400000).toISOString().slice(0, 10);
+    const session = E.generateSession(date);
+    session.questions.filter((q) => q.type === 'clock' && !q.prompt.hour).forEach((q) => {
+      if (/What time will it be/.test(q.prompt)) forward++;
+      if (/What time was it/.test(q.prompt)) backward++;
+    });
+  }
+  assert.ok(forward > 0, 'expected forward elapsed prompts');
+  assert.ok(backward > 0, 'expected backward elapsed prompts');
+});
+
 test('calendar date questions have exactly one correct weekday option', () => {
   for (let i = 0; i < 300; i++) {
     const date = new Date(Date.UTC(2023, 0, 1) + i * 86400000).toISOString().slice(0, 10);
@@ -221,14 +259,14 @@ test('calendar date-arithmetic questions have exactly one correct date', () => {
     const date = new Date(Date.UTC(2021, 0, 1) + i * 86400000).toISOString().slice(0, 10);
     const session = E.generateSession(date);
     const arithmetic = session.questions.filter(
-      (q) => q.type === 'calendar' && q.prompt.startsWith('What date is')
+      (q) => q.type === 'calendar' && q.prompt.startsWith('What date')
     );
     assert.equal(arithmetic.length, 2, date);
     arithmetic.forEach((q) => {
-      const m = q.prompt.match(/What date is (\d+) days after (.+)\?/);
+      const m = q.prompt.match(/What date (?:is|was) (\d+) days (after|before) (.+)\?/);
       assert.ok(m, q.prompt);
-      const baseISO = longDateKey(m[2]);
-      const expected = E.shiftDateKey(baseISO, Number(m[1]));
+      const baseISO = longDateKey(m[3]);
+      const expected = E.shiftDateKey(baseISO, Number(m[1]) * (m[2] === 'before' ? -1 : 1));
       const matches = q.options.filter((o) => o.value === expected);
       assert.equal(matches.length, 1, q.prompt);
       assert.equal(q.options[q.correctIndex].label, matches[0].label);
@@ -237,6 +275,21 @@ test('calendar date-arithmetic questions have exactly one correct date', () => {
     });
   }
   assert.ok(checked >= 1000, 'expected a good number of date-arithmetic questions');
+});
+
+test('calendar arithmetic includes forward and backward prompts', () => {
+  let forward = 0;
+  let backward = 0;
+  for (let i = 0; i < 300; i++) {
+    const date = new Date(Date.UTC(2021, 0, 1) + i * 86400000).toISOString().slice(0, 10);
+    const session = E.generateSession(date);
+    session.questions.filter((q) => q.type === 'calendar' && q.prompt.startsWith('What date')).forEach((q) => {
+      if (/ before /.test(q.prompt)) backward++;
+      if (/ after /.test(q.prompt)) forward++;
+    });
+  }
+  assert.ok(forward > 0, 'expected forward date arithmetic');
+  assert.ok(backward > 0, 'expected backward date arithmetic');
 });
 
 test('summarizeSession counts correct answers, time, and per-station totals', () => {

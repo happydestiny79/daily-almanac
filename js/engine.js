@@ -249,9 +249,10 @@
     return values.map((value) => ({ label: String(value), value: value }));
   }
 
+  const MATH_KINDS = ['addition', 'subtraction', 'multiplication', 'division', 'missing', 'three-add', 'multiply-ten'];
+
   function makeMathQuestion(rng, slot, rotation) {
-    const kinds = ['addition', 'subtraction', 'multiplication', 'division', 'missing'];
-    const kind = kinds[(slot + rotation) % kinds.length];
+    const kind = MATH_KINDS[(slot + rotation) % MATH_KINDS.length];
     let a;
     let b;
     let answer;
@@ -288,6 +289,18 @@
       answer = a * b;
       symbol = '×';
       prompt = a + ' ' + symbol + ' ' + b + ' = ?';
+    } else if (kind === 'three-add') {
+      a = randInt(rng, 12, 99);
+      b = randInt(rng, 12, 99);
+      const c = randInt(rng, 12, 99);
+      answer = a + b + c;
+      symbol = '+';
+      prompt = a + ' + ' + b + ' + ' + c + ' = ?';
+    } else if (kind === 'multiply-ten') {
+      a = randInt(rng, 2, 12);
+      answer = a * 10;
+      symbol = '×';
+      prompt = a + ' ' + symbol + ' 10 = ?';
     } else {
       b = randInt(rng, 2, 12);
       const quotient = randInt(rng, 2, 12);
@@ -360,35 +373,40 @@
     return (hour12 === 0 ? 12 : hour12) + ':' + pad2(minute);
   }
 
-  function makeClockElapsedQuestion(rng) {
+  function makeClockElapsedQuestion(rng, backward) {
     const hour = randInt(rng, 1, 12);
     const minute = pick(rng, [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
     const base = ((hour % 12) * 60 + minute) % 720;
     const minutes = randInt(rng, 10, 55);
-    const correct = format12FromMinutes(base + minutes);
+    const targetBase = (backward ? base - minutes : base + minutes) % 720;
+    const correct = format12FromMinutes(targetBase);
     const labels = new Set([correct]);
     const offsets = [-30, -20, -15, -10, -5, 5, 10, 15, 20, 30, 45, 60];
     for (const off of offsets) {
-      labels.add(format12FromMinutes(base + minutes + off));
+      labels.add(format12FromMinutes(targetBase + off));
       if (labels.size === 4) break;
     }
     while (labels.size < 4) {
-      labels.add(format12FromMinutes(base + minutes + randInt(rng, -45, 45)));
+      labels.add(format12FromMinutes(targetBase + randInt(rng, -45, 45)));
     }
     const options = shuffle(rng, Array.from(labels)).map((label) => ({
       label: label,
       value: label
     }));
+    const prompt = backward
+      ? 'What time was it ' + minutes + ' minutes before ' + format12(hour, minute) + '?'
+      : 'What time will it be ' + minutes + ' minutes after ' + format12(hour, minute) + '?';
     return {
       type: 'clock',
-      prompt: 'What time will it be ' + minutes + ' minutes after ' + format12(hour, minute) + '?',
+      prompt: prompt,
       options: options,
       correctIndex: options.findIndex((o) => o.label === correct)
     };
   }
 
   function makeClockQuestion(rng, slot) {
-    if (slot >= 3) return makeClockElapsedQuestion(rng);
+    if (slot === 3) return makeClockElapsedQuestion(rng, false);
+    if (slot === 4) return makeClockElapsedQuestion(rng, true);
 
     const hour = randInt(rng, 1, 12);
     const minute = pick(rng, [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
@@ -469,13 +487,13 @@
     };
   }
 
-  function makeCalendarArithmeticQuestion(rng) {
+  function makeCalendarArithmeticQuestion(rng, backward) {
     const year = randInt(rng, 2024, 2028);
     const month = randInt(rng, 0, 11);
     const day = randInt(rng, 1, daysInMonth(year, month));
     const baseKey = year + '-' + pad2(month + 1) + '-' + pad2(day);
     const days = randInt(rng, 3, 30);
-    const targetKey = shiftDateKey(baseKey, days);
+    const targetKey = shiftDateKey(baseKey, backward ? -days : days);
 
     const dates = new Set([targetKey]);
     let guard = 0;
@@ -490,9 +508,11 @@
       label: formatShortDate(k),
       value: k
     }));
+    const verb = backward ? 'was' : 'is';
+    const preposition = backward ? 'before' : 'after';
     return {
       type: 'calendar',
-      prompt: 'What date is ' + days + ' days after ' + formatLongDate(baseKey) + '?',
+      prompt: 'What date ' + verb + ' ' + days + ' days ' + preposition + ' ' + formatLongDate(baseKey) + '?',
       options: options,
       correctIndex: options.findIndex((o) => o.value === targetKey)
     };
@@ -501,12 +521,12 @@
   function makeCalendarQuestion(rng, slot) {
     if (slot < 2) return makeCalendarWeekdayQuestion(rng);
     if (slot === 2) return makeCalendarChoiceQuestion(rng);
-    return makeCalendarArithmeticQuestion(rng);
+    return makeCalendarArithmeticQuestion(rng, slot === 3);
   }
 
   function generateQuestions(date, stroopMode) {
     const rng = mulberry32(hashString('daily-almanac:' + date));
-    const mathRotation = hashString(date) % 5;
+    const mathRotation = hashString(date) % MATH_KINDS.length;
     const questions = [];
 
     ROUNDS.forEach((round, r) => {

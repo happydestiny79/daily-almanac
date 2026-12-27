@@ -30,7 +30,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The engine tests cover deterministic daily generation, date boundaries, correct answers for every math/stroop/clock/calendar item (including missing-value math, elapsed clock prompts, and date arithmetic), single-correct-option guarantees, and pattern Stroop. There are 22 unit tests in total (14 engine + 8 storage). The Playwright smoke covers fresh onboarding, a two-day pages shelf (newest-first, page open/back), and a seeded results screen with four station rows and a page entry. It does not run a full 20-question session.
+The engine tests cover deterministic daily generation, date boundaries, correct answers for every math/stroop/clock/calendar item (including missing-value math, elapsed clock prompts, and date arithmetic), single-correct-option guarantees, and pattern Stroop. There are 25 unit tests in total (17 engine + 8 storage). The Playwright smoke covers fresh onboarding, a two-day pages shelf (newest-first, page open/back), generated new station families, and a seeded results screen with four station rows and a page entry. It does not run a full 20-question session.
 
 The prototype was also driven in a real browser at phone and desktop sizes: full 20-question runs, resume after reload, calendar stamps, settings persistence, offline reload, landscape/portrait layouts, and extra-large text.
 
@@ -44,7 +44,7 @@ The prototype was also driven in a real browser at phone and desktop sizes: full
 - **Almanac pages shelf:** once you have stamped days, a Pages link collects them in one place, newest first. Open any page to read or print it.
 - **Stats:** a local record of day streak, days stamped, accuracy, average time, a 14-day chart, per-station totals, and a this-week summary.
 - **Share result:** a concise text summary using the device share sheet when available, with a clipboard fallback.
-- **Content variety:** missing-value math, elapsed-time clock questions, and calendar date arithmetic keep the 20 questions from repeating the same formats.
+- **Station packs:** math includes missing-value, three-add, and multiply-ten prompts; clock includes forward and backward elapsed time; calendar includes forward and backward date arithmetic. These keep the 20 questions from repeating the same formats.
 - **Accessible Stroop:** the default Pattern mode shows the word filled with stripes, dots, crosshatch, or checker ink, with pattern-labelled options. A Color mode remains available in settings.
 - **Settings:** large/extra-large text, sound, reduced motion, data reset, and an Almanac+ store preview with a clearly labeled local demo unlock.
 - **PWA:** manifest, icons, and a service worker for offline use after the first visit.

@@ -98,13 +98,14 @@ The prototype includes an **Almanac+ store preview**: benefits, a one-time price
 
 ## Verification performed
 
-- `node --test`: 14 engine tests and 8 storage tests, including math answer correctness for normal and missing-value forms, elapsed-clock and date-arithmetic answers, unique options, deterministic dates, calendar single-answer guarantees, pattern Stroop single-correct options, session persistence, `almanacUnlocked` preservation, deterministic almanac-page data, and reset.
+- `node --test`: 17 engine tests and 8 storage tests, including math answer correctness for normal, missing-value, three-add, and multiply-ten forms, forward/backward elapsed-clock and date-arithmetic answers, unique options, deterministic dates, calendar single-answer guarantees, pattern Stroop single-correct options, session persistence, `almanacUnlocked` preservation, deterministic almanac-page data, and reset.
 - Browser flows: onboarding → 20 questions → results; stats after a stamp with streak/longest-run correction; share text via clipboard fallback; reload resume mid-session; leave/confirm-clear; reset; calendar day details and future/closed states; settings persistence; offline reload through the service worker; mobile 390×844, landscape 844×390, desktop 1280×800; default and extra-large text.
 - Almanac+ store preview: store modal shows benefits/price; Demo unlock persists and changes the settings card to Unlocked; Restore purchases shows the local/locked state; mobile has no horizontal overflow.
 - Almanac page: results and calendar “View page” open a paper sheet with date, score, four station rows, note, stamp, pace/time, Print page, and Back; back returns to the previous view; no horizontal overflow at phone width.
 - Almanac pages shelf: home Pages link appears once pages exist; cards are newest-first, show date/score/note, open the page, and back returns home; no horizontal overflow at phone width.
-- Playwright smoke: 3 mobile tests (fresh onboarding, two-day pages shelf newest-first/open/back, seeded results with four stations and page entry); CI runs a separate e2e job; no full 20-question run.
-- Privacy page: Settings → About opens `privacy.html`; the page loads its local content and returns to the app; `sw.js` precaches `privacy.html` under cache v7.
+- Station packs: math includes three-add and multiply-ten prompts; clock includes forward and backward elapsed time; calendar includes forward and backward date arithmetic. 25/25 unit + 4/4 Playwright smoke pass; the e2e suite checks the new families in the browser bundle without a full 20-question run.
+- Playwright smoke: 4 mobile tests (fresh onboarding, two-day pages shelf newest-first/open/back, generated new station families, seeded results with four stations and page entry); CI runs a separate e2e job; no full 20-question run.
+- Privacy page: Settings → About opens `privacy.html`; the page loads its local content and returns to the app; `sw.js` precaches `privacy.html` under cache v8.
 - Layout checks found no horizontal overflow on stats or results at phone width, and no clipped prompt boxes across stations and results.
 
 ## Next steps, in order
@@ -112,7 +113,7 @@ The prototype includes an **Almanac+ store preview**: benefits, a one-time price
 1. Complete a screen-reader and low-vision walkthrough of the Pattern Stroop prompt and options.
 2. Decide whether to add analytics; if so, add consent and update the privacy policy before any tracking.
 3. Add a real store/payment provider, receipt validation, and server-side entitlement checks for Almanac+; test in a sandbox store.
-4. Add station packs and more variety within the existing four stations; keep the daily set to about three minutes.
+4. Add a second station pack and broaden the first pack's item mix; keep the daily set near three minutes.
 5. Add optional cloud sync/export if the user wants cross-device history.
 6. Run a small usability test with the target age range, focusing on time-to-completion, perceived difficulty, and whether the stamp feels rewarding without pressure.
 7. Iterate on the almanac page motif and print/share flow after the usability test.
