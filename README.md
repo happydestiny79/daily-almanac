@@ -23,11 +23,14 @@ To test the service worker and offline mode, use `http://` or `https://` (not `f
 ```bash
 node --test test/engine.test.js
 node --test test/storage.test.js
-# or all tests:
+# or all unit tests:
 node --test test/*.test.js
+# Playwright smoke (after installing the browser once):
+npx playwright install chromium
+npm run test:e2e
 ```
 
-The engine tests cover deterministic daily generation, date boundaries, correct answers for every math/stroop/clock/calendar item (including missing-value math, elapsed clock prompts, and date arithmetic), single-correct-option guarantees, and pattern Stroop. The storage tests cover defaults, normalization, corrupt JSON, session save/load, and reset. There are 20 tests in total.
+The engine tests cover deterministic daily generation, date boundaries, correct answers for every math/stroop/clock/calendar item (including missing-value math, elapsed clock prompts, and date arithmetic), single-correct-option guarantees, and pattern Stroop. There are 22 unit tests in total (14 engine + 8 storage). The Playwright smoke covers fresh onboarding, a two-day pages shelf (newest-first, page open/back), and a seeded results screen with four station rows and a page entry. It does not run a full 20-question session.
 
 The prototype was also driven in a real browser at phone and desktop sizes: full 20-question runs, resume after reload, calendar stamps, settings persistence, offline reload, landscape/portrait layouts, and extra-large text.
 
