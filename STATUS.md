@@ -10,18 +10,15 @@ Repo: `happydestiny79/daily-almanac` (public, Pages from `main` root, legacy bui
 - Shipped baseline: calendar, settings/reset, stats, result share, haptics, PWA/Pages offline.
 - Privacy policy and Settings → About link (PR #3 merged).
 - Almanac pages shelf: home Pages link, newest-first cards, open page/back, responsive grid (PR #6 merged).
-- PRs #1–#6 all merged; no open PRs before this one.
-- Tests: 22/22 locally (14 engine + 8 storage) via `npm test` → `node --test test/*.test.js`.
+- PRs #1–#7 all merged; no open PRs before this one.
+- Tests: 22/22 unit (14 engine + 8 storage) via `npm test` → `node --test test/*.test.js`; 3/3 Playwright smoke on mobile via `npm run test:e2e`.
 - Treat the existing build as locked; do not restyle or rewrite these areas without an approved slice.
 
 ## In review
-- This PR: onboarding list numbering fix + the 22 tests wired into GitHub Actions.
+- Playwright smoke: fresh onboarding, two-day pages shelf newest-first/open/back, seeded results with four stations/page entry; CI e2e job; no full 20-question run (PR #8).
 
 ## Known issues
-- No other open defects. Stroop/clock/calendar question banks are unchanged and untested by
-  automation — the 22 tests cover engine scoring and storage, not the DOM.
+- No other open defects. Playwright smoke uses seeded data and Chromium; it does not run a full 20-question session or cover WebKit/visual snapshots. Node tests cover engine scoring/storage; DOM coverage is limited to the smoke paths.
 
 ## Single next step
-- Review/approve this PR, then the next approved slice. Candidate: a single Playwright smoke that
-  loads the deployed page, clears storage, runs one full 20-question session, and asserts the
-  results screen — that would cover the DOM path the node tests cannot.
+- Review/approve PR #8, then run the Playwright smoke in CI and start station packs/variety.

@@ -5,6 +5,10 @@
   "description": "A calm, three-minute daily brain check-in PWA.",
   "scripts": {
     "start": "python3 -m http.server 8080",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
   }
 }
