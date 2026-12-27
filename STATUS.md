@@ -11,15 +11,15 @@ Repo: `happydestiny79/daily-almanac` (public, Pages from `main` root, legacy bui
 - Privacy policy and Settings → About link (PR #3 merged).
 - Almanac pages shelf: home Pages link, newest-first cards, open page/back, responsive grid (PR #6 merged).
 - Playwright smoke: fresh onboarding, two-day pages shelf newest-first/open/back, seeded results with four stations/page entry; CI e2e job (PR #8 merged).
-- PRs #1–#9 all merged; no open PRs before this one.
-- Tests: 22/22 unit (14 engine + 8 storage) via `npm test` → `node --test test/*.test.js`; 3/3 Playwright smoke on mobile via `npm run test:e2e`.
+- PRs #1–#10 all merged; no open PRs before this one.
+- Tests: 25/25 unit (17 engine + 8 storage) via `npm test` → `node --test test/*.test.js`; 4/4 Playwright smoke on mobile via `npm run test:e2e`.
 - Treat the existing build as locked; do not restyle or rewrite these areas without an approved slice.
 
 ## In review
-- No open PRs.
+- Station packs: math adds three-add and multiply-ten; clock adds forward/backward elapsed time; calendar adds forward/backward date arithmetic; 25/25 unit + 4/4 Playwright pass (PR #11).
 
 ## Known issues
-- No other open defects. Playwright smoke uses seeded data and Chromium; it does not run a full 20-question session or cover WebKit/visual snapshots. Node tests cover engine scoring/storage; DOM coverage is limited to the smoke paths.
+- No other open defects. Playwright smoke uses seeded data and Chromium; it does not run a full 20-question session or cover WebKit/visual snapshots. New station families are checked by unit generation tests and an e2e generation test, not by completing a session.
 
 ## Single next step
-- Next approved slice: station packs/variety — add new questions within the existing four stations, keep the daily set near three minutes, and run targeted browser checks.
+- Review/approve PR #11, then add a second station pack and run a small usability test.

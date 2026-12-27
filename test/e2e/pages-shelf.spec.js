@@ -76,6 +76,29 @@ test('pages shelf lists newest-first, opens a page, and returns without overflow
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
+test('generated session includes the new station families', async ({ page }) => {
+  await page.goto('/');
+  const families = await page.evaluate(() => {
+    const math = [];
+    const clock = [];
+    const calendar = [];
+    for (let i = 0; i < 14; i++) {
+      const date = new Date(Date.UTC(2026, 11, 27) + i * 86400000).toISOString().slice(0, 10);
+      const session = AlmanacEngine.generateSession(date);
+      session.questions.forEach((q) => {
+        if (q.type === 'math') math.push(q.prompt);
+        if (q.type === 'clock') clock.push(q.prompt);
+        if (q.type === 'calendar') calendar.push(q.prompt);
+      });
+    }
+    return { math, clock, calendar };
+  });
+  expect(families.math.some((p) => /^\d+ \+ \d+ \+ \d+ = \?$/.test(p))).toBe(true);
+  expect(families.math.some((p) => /^\d+ × 10 = \?$/.test(p))).toBe(true);
+  expect(families.clock.some((p) => /What time was it .* minutes before/.test(p))).toBe(true);
+  expect(families.calendar.some((p) => /What date was .* days before/.test(p))).toBe(true);
+});
+
 test('seeded results show score, four stations, and a page entry without a full run', async ({ page }) => {
   await page.goto('/');
   const today = dateKey(0);
