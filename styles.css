@@ -2090,3 +2090,68 @@ body.reduce-motion *::after {
     padding: 0;
   }
 }
+
+/* Almanac pages shelf */
+
+.pages {
+  max-width: 920px;
+}
+
+.pages-grid {
+  display: grid;
+  gap: 12px;
+  margin-top: 1.2rem;
+}
+
+.page-card {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 12px 30px rgba(70, 50, 30, 0.07);
+}
+
+.page-card:hover,
+.page-card:focus-visible {
+  border-color: var(--line-strong);
+  outline: none;
+}
+
+.page-card-date {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.page-card-score {
+  color: var(--accent-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page-card-note {
+  color: var(--ink-soft);
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.page-card-open {
+  margin-top: 0.4rem;
+  color: var(--accent-dark);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+@media (min-width: 700px) {
+  .pages-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

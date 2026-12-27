@@ -364,6 +364,7 @@
         view.innerHTML = almanacHTML(day);
       }
     }
+    else if (state.view === 'pages') view.innerHTML = pagesHTML();
     else if (state.view === 'results') view.innerHTML = resultsHTML();
     updateChrome();
   }
@@ -420,6 +421,7 @@
     const done = state.data.progress.days[day];
     const activeSession = state.session && state.session.date === day ? state.session : null;
     const streak = currentStreak();
+    const pageCount = Object.keys(state.data.progress.days).length;
     let statusCard = '';
 
     if (done) {
@@ -431,7 +433,7 @@
         '<button class="btn btn-primary" data-action="view-result">View result</button>' +
         '<button class="btn btn-ghost" data-action="open-calendar">Calendar</button>' +
         '</div>' +
-        '<div class="home-links"><button class="text-link" data-action="open-stats">Stats</button></div>' +
+        '<div class="home-links"><button class="text-link" data-action="open-stats">Stats</button>' + (pageCount ? '<button class="text-link" data-action="open-pages">Pages</button>' : '') + '</div>' +
         '</div>';
     } else if (activeSession) {
       const q = activeSession.questions[Math.min(activeSession.index, TOTAL_QUESTIONS - 1)];
@@ -453,7 +455,7 @@
         '<div class="home-links">' +
         '<button class="text-link" data-action="how-it-works">How it works</button>' +
         '<button class="text-link" data-action="open-stats">Stats</button>' +
-        '<button class="text-link" data-action="open-calendar">Calendar</button>' +
+        '<button class="text-link" data-action="open-calendar">Calendar</button>' + (pageCount ? '<button class="text-link" data-action="open-pages">Pages</button>' : '') +
         '</div>' +
         '</div>';
     }
@@ -559,6 +561,33 @@
       '<button class="btn btn-primary" data-action="almanac-back">Back</button>' +
       '</div>' +
       '</article>' +
+      '</section>'
+    );
+  }
+
+  function pagesHTML() {
+    const days = completedDayList().sort((a, b) => b.key.localeCompare(a.key));
+    const cards = days.map(({ key, summary }) => {
+      const page = E.buildAlmanacPage(summary);
+      return (
+        '<button class="page-card" data-action="open-page" data-day="' + key + '">' +
+        '<span class="page-card-date">' + esc(E.formatLongDate(key)) + '</span>' +
+        '<span class="page-card-score">' + summary.correct + '/' + summary.total + '</span>' +
+        '<span class="page-card-note">' + esc(page ? page.note : '') + '</span>' +
+        '<span class="page-card-open">Open page →</span>' +
+        '</button>'
+      );
+    }).join('');
+    return (
+      '<section class="page pages">' +
+      '<div class="subhead">' +
+      '<button class="icon-btn" data-action="pages-back" aria-label="Back">←</button>' +
+      '<div><p class="eyebrow">The Daily Almanac</p><h1>Almanac pages</h1></div>' +
+      '</div>' +
+      '<p class="lede">Your stamped days, in one place. Open a page to read or print it.</p>' +
+      (days.length
+        ? '<div class="pages-grid">' + cards + '</div>'
+        : '<div class="card"><h2>No pages yet</h2><p>Finish a check-in to make your first page.</p></div>') +
       '</section>'
     );
   }
@@ -1168,6 +1197,12 @@
     render();
   }
 
+  function openPages() {
+    state.returnView = state.view;
+    state.view = 'pages';
+    render();
+  }
+
   function openPage(day) {
     if (!state.data.progress.days[day]) return;
     state.returnView = state.view;
@@ -1473,6 +1508,15 @@
     }
     if (action === 'open-page') {
       openPage(target.dataset.day);
+      return;
+    }
+    if (action === 'open-pages') {
+      openPages();
+      return;
+    }
+    if (action === 'pages-back') {
+      state.view = state.returnView || 'home';
+      render();
       return;
     }
     if (action === 'print-page') {
