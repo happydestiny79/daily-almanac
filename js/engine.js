@@ -611,6 +611,37 @@
     return 'A longer page, still finished';
   }
 
+  function formatDuration(ms) {
+    const totalSeconds = Math.max(0, Math.round(Number(ms) / 1000));
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return minutes + ':' + String(seconds).padStart(2, '0');
+  }
+
+  function buildAlmanacPage(summary) {
+    if (!summary || !summary.date) return null;
+    return {
+      date: summary.date,
+      longDate: formatLongDate(summary.date),
+      shortDate: formatShortDate(summary.date),
+      weekday: weekdayName(summary.date),
+      total: summary.total,
+      correct: summary.correct,
+      accuracy: summary.accuracy,
+      elapsedMs: summary.elapsedMs,
+      elapsedLabel: formatDuration(summary.elapsedMs),
+      pace: paceLabel(summary.elapsedMs),
+      note: resultNote(summary),
+      stations: (summary.byRound || []).map((round) => ({
+        id: round.id,
+        title: round.title,
+        short: round.short,
+        correct: round.correct,
+        total: round.total
+      }))
+    };
+  }
+
   function startOfToday() {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -642,6 +673,8 @@
     summarizeSession: summarizeSession,
     resultNote: resultNote,
     paceLabel: paceLabel,
+    formatDuration: formatDuration,
+    buildAlmanacPage: buildAlmanacPage,
     startOfToday: startOfToday,
     addDaysISO: addDaysISO
   };

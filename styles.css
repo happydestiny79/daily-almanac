@@ -1922,3 +1922,171 @@ body.reduce-motion *::after {
 .legal .fineprint {
   margin-top: 1.4rem;
 }
+
+/* Almanac page */
+
+.day-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 0.8rem;
+}
+
+.almanac-page {
+  display: grid;
+  place-items: center;
+}
+
+.almanac-sheet {
+  width: min(100%, 620px);
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, rgba(183, 139, 63, 0.08) 1px, transparent 1px) 0 0 / 100% 34px,
+    var(--paper);
+  box-shadow: 0 24px 70px var(--paper-shadow);
+}
+
+.page-date {
+  margin: 0.2rem 0 0.15rem;
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.page-kicker {
+  margin: 0;
+  color: var(--ink-soft);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.page-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 1.2rem 0 1rem;
+}
+
+.page-score strong {
+  font-family: var(--font-serif);
+  font-size: 3.4rem;
+  line-height: 1;
+}
+
+.page-score span {
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.page-stations {
+  margin: 0 0 1.2rem;
+  border-top: 1px solid var(--line);
+}
+
+.page-station {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.page-station strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.page-note {
+  margin: 0 0 1.2rem;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.page-stamp {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  min-width: 150px;
+  margin: 0 auto 1rem;
+  padding: 12px 22px;
+  border: 3px solid var(--bad);
+  border-radius: 50%;
+  color: var(--bad);
+  transform: rotate(-4deg);
+  text-align: center;
+  opacity: 0.9;
+}
+
+.page-stamp span {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page-stamp small {
+  font-size: 0.75rem;
+}
+
+.page-actions {
+  justify-content: center;
+  margin-top: 1.4rem;
+}
+
+@media (max-width: 420px) {
+  .almanac-sheet {
+    padding: 20px;
+  }
+
+  .page-score strong {
+    font-size: 2.8rem;
+  }
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .topbar,
+  .footer,
+  .page-actions,
+  .toast,
+  .modal-root {
+    display: none !important;
+  }
+
+  .view {
+    padding: 0;
+    max-width: none;
+  }
+
+  .almanac-page {
+    display: block;
+  }
+
+  .almanac-sheet {
+    width: 100%;
+    max-width: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+}

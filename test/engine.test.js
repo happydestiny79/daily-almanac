@@ -268,3 +268,20 @@ test('result notes and pace labels stay encouraging', () => {
   assert.equal(E.paceLabel(3.5 * 60000), 'A little unhurried');
   assert.equal(E.paceLabel(5 * 60000), 'A longer page, still finished');
 });
+
+test('buildAlmanacPage is deterministic and complete', () => {
+  const session = E.generateSession('2026-12-26');
+  const answers = answersFor(session, (q, i) => (i % 3 === 0 ? q.correctIndex : (q.correctIndex + 1) % 4));
+  const summary = E.summarizeSession(session, answers, '2026-12-26T12:00:00.000Z');
+  const page = E.buildAlmanacPage(summary);
+  assert.equal(page.date, '2026-12-26');
+  assert.equal(page.weekday, 'Saturday');
+  assert.equal(page.longDate, 'December 26, 2026');
+  assert.equal(page.total, 20);
+  assert.equal(page.correct, summary.correct);
+  assert.equal(page.stations.length, 4);
+  assert.equal(page.stations.reduce((sum, station) => sum + station.correct, 0), summary.correct);
+  assert.equal(page.elapsedLabel, E.formatDuration(summary.elapsedMs));
+  assert.deepEqual(E.buildAlmanacPage(summary), page);
+  assert.equal(E.buildAlmanacPage(null), null);
+});

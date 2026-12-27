@@ -37,7 +37,7 @@ The prototype was also driven in a real browser at phone and desktop sizes: full
 - **One deterministic check-in per local date:** the same date always produces the same 20 questions, so a reload can resume exactly.
 - **Auto-saving session:** partial progress survives a reload; leaving a session clears it with confirmation.
 - **Streak and calendar:** completed dates are stamped; the calendar shows past, today, future, and closed days.
-- **Results:** accuracy, elapsed time, per-station breakdown, a stamp, and an encouraging note.
+- **Results:** accuracy, elapsed time, per-station breakdown, a stamp, and an encouraging note. After a check-in, **View page** opens a designed almanac page with the same summary, a printed-page layout, and a back action; past pages are available from the calendar.
 - **Stats:** a local record of day streak, days stamped, accuracy, average time, a 14-day chart, per-station totals, and a this-week summary.
 - **Share result:** a concise text summary using the device share sheet when available, with a clipboard fallback.
 - **Content variety:** missing-value math, elapsed-time clock questions, and calendar date arithmetic keep the 20 questions from repeating the same formats.
