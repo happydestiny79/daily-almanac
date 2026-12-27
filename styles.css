@@ -1569,6 +1569,51 @@ a {
   color: var(--ink-soft);
 }
 
+/* Onboarding steps: the badge number is drawn in the markup, so the <ol> must not
+   draw its own decimal marker on top of it (that rendered as "1. 1"). */
+.onboarding-list {
+  list-style: none;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.onboarding-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.onboarding-list li > span {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+}
+
+.onboarding-list strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  color: var(--ink);
+}
+
+.onboarding-list p {
+  margin: 3px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
 .modal-list {
   margin: 1rem 0 0;
   padding-left: 1.25rem;
