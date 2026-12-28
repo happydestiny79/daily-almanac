@@ -28,7 +28,7 @@ _Updated: 2026-12-28 by peggyo_
 
 ## Next step
 
-- Merge PR #13, deploy, then re-run the live full loop and open the single `Ready for playtest` issue if the gate holds.
+- Merge PR #13, deploy, and confirm the live full loop with full titles. Ready issue #14 is open for playtest.
 
 ## Ready gate
 
