@@ -17,8 +17,8 @@ _Updated: 2026-12-28 by peggyo_
 ## Test results
 
 - Suite: `npm test` → 25/25 passing; `npm run test:e2e` → 6/6 passing, including the full 20-question loop.
-- CI run: pending PR #13 checks
-- Screenshots: pending PR #13 artifact
+- CI run: [run 52352011566](https://github.com/happydestiny79/daily-almanac/actions/runs/52352011566) — test/e2e green
+- Screenshots: [ready-screenshots artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/52352011566/artifacts) — phone 390×844 and desktop 1440×900
 - Device: not device-tested yet; Playwright iPhone 13 viewport 390×844.
 
 ## Known bugs
@@ -33,8 +33,8 @@ _Updated: 2026-12-28 by peggyo_
 ## Ready gate
 
 - [x] live URL loads
-- [ ] tests pass in CI
-- [ ] full loop playable start to finish
+- [x] tests pass in CI
+- [x] full loop playable start to finish
 
 When all three are ticked: open **one** issue titled `Ready for playtest` with label `ready-for-playtest`.
 Close it the moment work resumes.
