@@ -17,18 +17,18 @@ _Updated: 2026-12-28 by peggyo_
 ## Test results
 
 - Suite: `npm test` → 25/25 passing; `npm run test:e2e` → 6/6 passing, including the full 20-question loop.
-- CI run: pending PR #12 checks
-- Screenshots: pending PR #12 artifact
+- CI run: pending PR #13 checks
+- Screenshots: pending PR #13 artifact
 - Device: not device-tested yet; Playwright iPhone 13 viewport 390×844.
 
 ## Known bugs
 
-- Live build before PR #12 shows short station labels (Math, Pattern, Clock, Calendar); PR #12 switches results to full titles. Reproduce: complete any full check-in and read the By station rows.
+- Live build before PR #13 shows short station labels (Math, Pattern, Clock, Calendar); PR #13 switches results to full titles. Reproduce: complete any full check-in and read the By station rows.
 - No device-tested defects. Playwright is Chromium at phone width; no WebKit/visual snapshots.
 
 ## Next step
 
-- Merge PR #12, deploy, then re-run the live full loop and open the single `Ready for playtest` issue if the gate holds.
+- Merge PR #13, deploy, then re-run the live full loop and open the single `Ready for playtest` issue if the gate holds.
 
 ## Ready gate
 
