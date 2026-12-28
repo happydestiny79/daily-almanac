@@ -103,8 +103,8 @@ The prototype includes an **Almanac+ store preview**: benefits, a one-time price
 - Almanac+ store preview: store modal shows benefits/price; Demo unlock persists and changes the settings card to Unlocked; Restore purchases shows the local/locked state; mobile has no horizontal overflow.
 - Almanac page: results and calendar “View page” open a paper sheet with date, score, four station rows, note, stamp, pace/time, Print page, and Back; back returns to the previous view; no horizontal overflow at phone width.
 - Almanac pages shelf: home Pages link appears once pages exist; cards are newest-first, show date/score/note, open the page, and back returns home; no horizontal overflow at phone width.
-- Station packs: math includes three-add and multiply-ten prompts; clock includes forward and backward elapsed time; calendar includes forward and backward date arithmetic. 25/25 unit + 4/4 Playwright smoke pass; the e2e suite checks the new families in the browser bundle without a full 20-question run.
-- Playwright smoke: 4 mobile tests (fresh onboarding, two-day pages shelf newest-first/open/back, generated new station families, seeded results with four stations and page entry); CI runs a separate e2e job; no full 20-question run.
+- Station packs: math includes three-add and multiply-ten prompts; clock includes forward and backward elapsed time; calendar includes forward and backward date arithmetic. 25/25 unit + 6/6 Playwright pass; the e2e suite checks the new families in the browser bundle, runs a full 20-question loop, and uploads phone/desktop ready screenshots.
+- Playwright smoke: 6 mobile tests (fresh onboarding, two-day pages shelf newest-first/open/back, generated new station families, seeded results with four stations and page entry, full 20-question loop, ready screenshots); CI runs a separate e2e job and uploads `ready-screenshots`.
 - Privacy page: Settings → About opens `privacy.html`; the page loads its local content and returns to the app; `sw.js` precaches `privacy.html` under cache v8.
 - Layout checks found no horizontal overflow on stats or results at phone width, and no clipped prompt boxes across stations and results.
 
