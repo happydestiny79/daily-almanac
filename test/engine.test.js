@@ -300,6 +300,8 @@ test('summarizeSession counts correct answers, time, and per-station totals', ()
   assert.equal(good.accuracy, 1);
   assert.equal(good.elapsedMs, 20190);
   assert.equal(good.byRound.length, 4);
+  assert.deepEqual(good.byRound.map((r) => r.id), ['math', 'stroop', 'clock', 'calendar']);
+  assert.deepEqual(good.byRound.map((r) => r.title), ['Quick Math', 'Color & Word', 'Clock Work', 'Calendar']);
   good.byRound.forEach((r) => {
     assert.equal(r.total, 5);
     assert.equal(r.correct, 5);
