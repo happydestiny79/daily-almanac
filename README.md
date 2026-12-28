@@ -30,7 +30,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The engine tests cover deterministic daily generation, date boundaries, correct answers for every math/stroop/clock/calendar item (including missing-value math, elapsed clock prompts, and date arithmetic), single-correct-option guarantees, pattern Stroop, and per-station result labels. There are 25 unit tests in total (17 engine + 8 storage). The Playwright suite covers fresh onboarding, a two-day pages shelf (newest-first, page open/back), generated new station families, a seeded results screen with four station rows and a page entry, a full 20-question loop that answers every question, reaches results, and opens the day's page, and two ready screenshots (phone and desktop) that CI uploads. The full loop is the end-to-end regression; the other checks stay targeted.
+The engine tests cover deterministic daily generation, date boundaries, correct answers for every math/stroop/clock/calendar item (including missing-value math, elapsed clock prompts, and date arithmetic), single-correct-option guarantees, and pattern Stroop. There are 25 unit tests in total (17 engine + 8 storage). The Playwright smoke covers fresh onboarding, a two-day pages shelf (newest-first, page open/back), generated new station families, and a seeded results screen with four station rows and a page entry. It does not run a full 20-question session.
 
 The prototype was also driven in a real browser at phone and desktop sizes: full 20-question runs, resume after reload, calendar stamps, settings persistence, offline reload, landscape/portrait layouts, and extra-large text.
 

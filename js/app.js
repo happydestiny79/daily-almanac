@@ -494,7 +494,7 @@
       const percent = round.total ? Math.round((round.correct / round.total) * 100) : 0;
       return (
         '<div class="breakdown-row">' +
-        '<div class="breakdown-label"><span>' + esc(round.title) + '</span><span>' + round.correct + '/' + round.total + '</span></div>' +
+        '<div class="breakdown-label"><span>' + esc(round.short) + '</span><span>' + round.correct + '/' + round.total + '</span></div>' +
         '<div class="bar" aria-hidden="true"><span style="width:' + percent + '%"></span></div>' +
         '</div>'
       );

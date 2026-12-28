@@ -577,18 +577,15 @@
     session.questions.forEach((q) => {
       titles.set(q.round, { title: q.roundTitle, short: q.roundShort });
     });
-    const byRound = ROUNDS.map((round, index) => {
-      const meta = titles.get(index) || {};
-      return {
+    const byRound = ROUNDS.map((round) => ({
       round: round.number,
       id: round.id,
-      title: meta.title || round.title,
-      short: meta.short || round.short,
+      title: (titles.get(round.number) || {}).title || round.title,
+      short: (titles.get(round.number) || {}).short || round.short,
       total: 0,
       correct: 0,
       ms: 0
-    };
-  });
+    }));
 
     session.questions.forEach((q, i) => {
       const answer = answers[i];
