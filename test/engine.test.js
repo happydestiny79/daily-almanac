@@ -31,6 +31,13 @@ function mathValue(prompt) {
   if (missingAdd) return Number(missingAdd[2]) - Number(missingAdd[1]);
   const missingSub = prompt.match(/^(\d+)\s*−\s*\?\s*=\s*(\d+)$/);
   if (missingSub) return Number(missingSub[1]) - Number(missingSub[2]);
+  const percent = prompt.match(/^What is (\d+)% of (\d+)\?$/);
+  if (percent) return Number(percent[1]) / 100 * Number(percent[2]);
+  const rounded = prompt.match(/^What is (\d+) rounded to the nearest (10|100)\?$/);
+  if (rounded) {
+    const place = Number(rounded[2]);
+    return Math.round(Number(rounded[1]) / place) * place;
+  }
   const m = prompt.match(/(-?\d+)\s*([+−×÷])\s*(-?\d+)\s*=\s*\?/);
   assert.ok(m, prompt);
   const a = Number(m[1]);
@@ -57,6 +64,22 @@ function clockTarget(prompt) {
   if (m) {
     const base = ((Number(m[2]) % 12) * 60 + Number(m[3])) % 720;
     const total = (base + Number(m[1])) % 720;
+    const hour = Math.floor(total / 60) % 12;
+    const minute = total % 60;
+    return (hour === 0 ? 12 : hour) + ':' + String(minute).padStart(2, '0');
+  }
+  const hoursForward = prompt.match(/What time will it be (\d+) hours after (\d+):(\d+)\?/);
+  if (hoursForward) {
+    const base = ((Number(hoursForward[2]) % 12) * 60 + Number(hoursForward[3])) % 720;
+    const total = (base + Number(hoursForward[1]) * 60) % 720;
+    const hour = Math.floor(total / 60) % 12;
+    const minute = total % 60;
+    return (hour === 0 ? 12 : hour) + ':' + String(minute).padStart(2, '0');
+  }
+  const hoursBackward = prompt.match(/What time was it (\d+) hours before (\d+):(\d+)\?/);
+  if (hoursBackward) {
+    const base = ((Number(hoursBackward[2]) % 12) * 60 + Number(hoursBackward[3])) % 720;
+    const total = ((base - Number(hoursBackward[1]) * 60) % 720 + 720) % 720;
     const hour = Math.floor(total / 60) % 12;
     const minute = total % 60;
     return (hour === 0 ? 12 : hour) + ':' + String(minute).padStart(2, '0');
@@ -155,6 +178,8 @@ test('math families include three-add and multiply-ten', () => {
   }
   assert.ok([...prompts].some((p) => /^\d+ \+ \d+ \+ \d+ = \?$/.test(p)), 'expected a three-add prompt');
   assert.ok([...prompts].some((p) => /^\d+ × 10 = \?$/.test(p)), 'expected a multiply-ten prompt');
+  assert.ok([...prompts].some((p) => /^What is (10|20|25|50)% of \d+\?$/.test(p)), 'expected a percent prompt');
+  assert.ok([...prompts].some((p) => /^What is \d+ rounded to the nearest (10|100)\?$/.test(p)), 'expected a rounding prompt');
 });
 
 test('stroop options keep the ink color unique and different from the word', () => {
@@ -221,6 +246,24 @@ test('clock elapsed includes forward and backward prompts', () => {
   assert.ok(backward > 0, 'expected backward elapsed prompts');
 });
 
+test('clock hours includes forward and backward prompts with one correct option', () => {
+  let forward = 0;
+  let backward = 0;
+  for (let i = 0; i < 300; i++) {
+    const date = new Date(Date.UTC(2022, 0, 1) + i * 86400000).toISOString().slice(0, 10);
+    const session = E.generateSession(date);
+    session.questions.filter((q) => q.type === 'clock' && / hours (after|before) /.test(q.prompt)).forEach((q) => {
+      const target = clockTarget(q.prompt);
+      assert.equal(q.options.filter((o) => o.label === target).length, 1, q.prompt);
+      assert.equal(q.options[q.correctIndex].label, target);
+      if (/ will it be /.test(q.prompt)) forward++;
+      if (/ was it /.test(q.prompt)) backward++;
+    });
+  }
+  assert.ok(forward > 0, 'expected forward hour prompts');
+  assert.ok(backward > 0, 'expected backward hour prompts');
+});
+
 test('calendar date questions have exactly one correct weekday option', () => {
   for (let i = 0; i < 300; i++) {
     const date = new Date(Date.UTC(2023, 0, 1) + i * 86400000).toISOString().slice(0, 10);
@@ -251,6 +294,26 @@ test('calendar date-choice questions have exactly one correct date', () => {
     });
   }
   assert.ok(checked > 100, 'expected a good number of date-choice questions');
+});
+
+test('calendar month-length questions have exactly one correct answer', () => {
+  let checked = 0;
+  for (let i = 0; i < 300; i++) {
+    const date = new Date(Date.UTC(2023, 0, 1) + i * 86400000).toISOString().slice(0, 10);
+    const session = E.generateSession(date);
+    session.questions.filter((q) => q.type === 'calendar' && q.prompt.startsWith('How many days are in')).forEach((q) => {
+      const m = q.prompt.match(/How many days are in (\w+) (\d+)\?/);
+      assert.ok(m, q.prompt);
+      const names = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const month = names.indexOf(m[1]);
+      assert.notEqual(month, -1, q.prompt);
+      const expected = new Date(Number(m[2]), month + 1, 0).getDate();
+      assert.equal(q.options.filter((o) => o.value === expected).length, 1, q.prompt);
+      assert.equal(q.options[q.correctIndex].value, expected);
+      checked++;
+    });
+  }
+  assert.ok(checked > 100, 'expected a good number of month-length questions');
 });
 
 test('calendar date-arithmetic questions have exactly one correct date', () => {

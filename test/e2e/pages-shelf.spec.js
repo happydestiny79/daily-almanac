@@ -95,6 +95,10 @@ test('generated session includes the new station families', async ({ page }) => 
   });
   expect(families.math.some((p) => /^\d+ \+ \d+ \+ \d+ = \?$/.test(p))).toBe(true);
   expect(families.math.some((p) => /^\d+ × 10 = \?$/.test(p))).toBe(true);
+  expect(families.math.some((p) => /^What is (10|20|25|50)% of \d+\?$/.test(p))).toBe(true);
+  expect(families.math.some((p) => /^What is \d+ rounded to the nearest (10|100)\?$/.test(p))).toBe(true);
+  expect(families.clock.some((p) => /What time (?:was it|will it be) \d+ hours (?:before|after)/.test(p))).toBe(true);
+  expect(families.calendar.some((p) => /^How many days are in \w+ \d+\?$/.test(p))).toBe(true);
   expect(families.clock.some((p) => /What time was it .* minutes before/.test(p))).toBe(true);
   expect(families.calendar.some((p) => /What date was .* days before/.test(p))).toBe(true);
 });

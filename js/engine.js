@@ -249,7 +249,7 @@
     return values.map((value) => ({ label: String(value), value: value }));
   }
 
-  const MATH_KINDS = ['addition', 'subtraction', 'multiplication', 'division', 'missing', 'three-add', 'multiply-ten'];
+  const MATH_KINDS = ['addition', 'subtraction', 'multiplication', 'division', 'missing', 'three-add', 'multiply-ten', 'percent', 'rounding'];
 
   function makeMathQuestion(rng, slot, rotation) {
     const kind = MATH_KINDS[(slot + rotation) % MATH_KINDS.length];
@@ -301,6 +301,18 @@
       answer = a * 10;
       symbol = '×';
       prompt = a + ' ' + symbol + ' 10 = ?';
+    } else if (kind === 'percent') {
+      const percent = pick(rng, [10, 20, 25, 50]);
+      const factor = 100 / percent;
+      const base = randInt(rng, 2, 60) * factor;
+      answer = base * percent / 100;
+      prompt = 'What is ' + percent + '% of ' + base + '?';
+    } else if (kind === 'rounding') {
+      const place = pick(rng, [10, 100]);
+      a = place === 100 ? randInt(rng, 150, 999) : randInt(rng, 12, 99);
+      if (a % place === 0) a += 1;
+      answer = Math.round(a / place) * place;
+      prompt = 'What is ' + a + ' rounded to the nearest ' + place + '?';
     } else {
       b = randInt(rng, 2, 12);
       const quotient = randInt(rng, 2, 12);
@@ -404,9 +416,41 @@
     };
   }
 
+  function makeClockHoursQuestion(rng, backward) {
+    const hour = randInt(rng, 1, 12);
+    const minute = pick(rng, [0, 15, 30, 45]);
+    const base = ((hour % 12) * 60 + minute) % 720;
+    const hours = randInt(rng, 1, 6);
+    const targetBase = (backward ? base - hours * 60 : base + hours * 60) % 720;
+    const correct = format12FromMinutes(targetBase);
+    const labels = new Set([correct]);
+    const offsets = [-30, -20, -15, -10, -5, 5, 10, 15, 20, 30, 45, 60];
+    for (const off of offsets) {
+      labels.add(format12FromMinutes(targetBase + off));
+      if (labels.size === 4) break;
+    }
+    while (labels.size < 4) {
+      labels.add(format12FromMinutes(targetBase + randInt(rng, -45, 45)));
+    }
+    const options = shuffle(rng, Array.from(labels)).map((label) => ({
+      label: label,
+      value: label
+    }));
+    const prompt = backward
+      ? 'What time was it ' + hours + ' hours before ' + format12(hour, minute) + '?'
+      : 'What time will it be ' + hours + ' hours after ' + format12(hour, minute) + '?';
+    return {
+      type: 'clock',
+      prompt: prompt,
+      options: options,
+      correctIndex: options.findIndex((o) => o.label === correct)
+    };
+  }
+
   function makeClockQuestion(rng, slot) {
     if (slot === 3) return makeClockElapsedQuestion(rng, false);
     if (slot === 4) return makeClockElapsedQuestion(rng, true);
+    if (slot === 2 && rng() < 0.4) return makeClockHoursQuestion(rng, rng() < 0.5);
 
     const hour = randInt(rng, 1, 12);
     const minute = pick(rng, [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
@@ -487,6 +531,19 @@
     };
   }
 
+  function makeCalendarMonthLengthQuestion(rng) {
+    const year = randInt(rng, 2024, 2028);
+    const month = randInt(rng, 0, 11);
+    const answer = daysInMonth(year, month);
+    const options = uniqueNumericOptions(rng, answer);
+    return {
+      type: 'calendar',
+      prompt: 'How many days are in ' + MONTHS[month] + ' ' + year + '?',
+      options: options,
+      correctIndex: options.findIndex((o) => o.value === answer)
+    };
+  }
+
   function makeCalendarArithmeticQuestion(rng, backward) {
     const year = randInt(rng, 2024, 2028);
     const month = randInt(rng, 0, 11);
@@ -520,7 +577,11 @@
 
   function makeCalendarQuestion(rng, slot) {
     if (slot < 2) return makeCalendarWeekdayQuestion(rng);
-    if (slot === 2) return makeCalendarChoiceQuestion(rng);
+    if (slot === 2) {
+      return rng() < 0.4
+        ? makeCalendarMonthLengthQuestion(rng)
+        : makeCalendarChoiceQuestion(rng);
+    }
     return makeCalendarArithmeticQuestion(rng, slot === 3);
   }
 

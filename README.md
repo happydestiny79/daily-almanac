@@ -30,7 +30,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The engine tests cover deterministic daily generation, date boundaries, correct answers for every math/stroop/clock/calendar item (including missing-value math, elapsed clock prompts, and date arithmetic), single-correct-option guarantees, pattern Stroop, and per-station result labels. There are 25 unit tests in total (17 engine + 8 storage). The Playwright suite covers fresh onboarding, a two-day pages shelf (newest-first, page open/back), generated new station families, a seeded results screen with four station rows and a page entry, a full 20-question loop that answers every question, reaches results, and opens the day's page, and two ready screenshots (phone and desktop) that CI uploads. The full loop is the end-to-end regression; the other checks stay targeted.
+The engine tests cover deterministic daily generation, date boundaries, correct answers for every math/stroop/clock/calendar item (including missing-value math, elapsed clock prompts, and date arithmetic), single-correct-option guarantees, pattern Stroop, and per-station result labels. There are 27 unit tests in total (19 engine + 8 storage). The Playwright suite covers fresh onboarding, a two-day pages shelf (newest-first, page open/back), generated new station families, a seeded results screen with four station rows and a page entry, a full 20-question loop that answers every question, reaches results, and opens the day's page, a desktop full loop at 1440×900, and two ready screenshots (phone and desktop) that CI uploads. The full loops are the end-to-end regression; the other checks stay targeted.
 
 The prototype was also driven in a real browser at phone and desktop sizes: full 20-question runs, resume after reload, calendar stamps, settings persistence, offline reload, landscape/portrait layouts, and extra-large text.
 
@@ -44,7 +44,7 @@ The prototype was also driven in a real browser at phone and desktop sizes: full
 - **Almanac pages shelf:** once you have stamped days, a Pages link collects them in one place, newest first. Open any page to read or print it.
 - **Stats:** a local record of day streak, days stamped, accuracy, average time, a 14-day chart, per-station totals, and a this-week summary.
 - **Share result:** a concise text summary using the device share sheet when available, with a clipboard fallback.
-- **Station packs:** math includes missing-value, three-add, and multiply-ten prompts; clock includes forward and backward elapsed time; calendar includes forward and backward date arithmetic. These keep the 20 questions from repeating the same formats.
+- **Station packs:** pack 1 adds missing-value, three-add, and multiply-ten math plus forward/backward elapsed clock and date arithmetic. Pack 2 adds percent and rounding math, clock hours, and calendar month-length prompts. These keep the 20 questions from repeating the same formats.
 - **Accessible Stroop:** the default Pattern mode shows the word filled with stripes, dots, crosshatch, or checker ink, with pattern-labelled options. A Color mode remains available in settings.
 - **Settings:** large/extra-large text, sound, reduced motion, data reset, and an Almanac+ store preview with a clearly labeled local demo unlock.
 - **PWA:** manifest, icons, and a service worker for offline use after the first visit.
