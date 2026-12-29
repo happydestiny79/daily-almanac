@@ -17,18 +17,19 @@ _Updated: 2026-12-28 by peggyo_
 ## Test results
 
 - Suite: `npm test` → 25/25 passing; `npm run test:e2e` → 6/6 passing, including the full 20-question loop.
-- CI run: [run 52352011566](https://github.com/happydestiny79/daily-almanac/actions/runs/52352011566) — test/e2e green
-- Screenshots: [ready-screenshots artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/52352011566/artifacts) — phone 390×844 and desktop 1440×900
+- CI run: [run 52352312656](https://github.com/happydestiny79/daily-almanac/actions/runs/52352312656) — test/e2e green
+- Screenshots: [ready-screenshots artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/52352312656/artifacts) — phone 390×844 and desktop 1440×900
+- Live full loop: 20/20, full station titles, Almanac page opens, no overflow.
 - Device: not device-tested yet; Playwright iPhone 13 viewport 390×844.
 
 ## Known bugs
 
-- Live build before PR #13 shows short station labels (Math, Pattern, Clock, Calendar); PR #13 switches results to full titles. Reproduce: complete any full check-in and read the By station rows.
+- No known full-loop defects. Live full loop passes 20/20 with full station titles and no overflow.
 - No device-tested defects. Playwright is Chromium at phone width; no WebKit/visual snapshots.
 
 ## Next step
 
-- Merge PR #13, deploy, and confirm the live full loop with full titles. Ready issue #14 is open for playtest.
+- Keep ready issue #14 open for playtest; next slice is a second station pack plus a small usability test.
 
 ## Ready gate
 
