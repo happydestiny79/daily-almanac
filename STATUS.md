@@ -18,14 +18,15 @@ _Updated: 2026-12-29 by peggyo_
 ## Test results
 
 - Suite: `npm test` → 27/27 passing (19 engine + 8 storage); `npm run test:e2e` → 7/7 passing, including mobile and desktop full 20-question loops and the new station families.
-- CI run: pending PR #16 checks
-- Screenshots: pending PR #16 artifact (phone 390×844, desktop 1440×900)
+- CI run: [run 52457339823](https://github.com/happydestiny79/daily-almanac/actions/runs/52457339823) — test/e2e green
+- Screenshots: [ready-screenshots artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/52457339823/artifacts) — phone 390×844 and desktop 1440×900
 - Live full loop: 20/20, full station titles, Almanac page opens, no overflow.
 - Device: not device-tested yet; Playwright iPhone 13 viewport 390×844 and 1440×900 desktop viewport.
 
 ## Known bugs
 
 - No known full-loop defects. Local mobile and desktop full loops pass 20/20 with full station titles and no overflow.
+- Live deploy still serves pack 1 until PR #16 merges; pack-2 prompts are not live yet.
 - No device-tested defects. Playwright is Chromium at phone and desktop viewports; no WebKit/visual snapshots.
 
 ## Next step
@@ -35,7 +36,7 @@ _Updated: 2026-12-29 by peggyo_
 ## Ready gate
 
 - [x] live URL loads
-- [ ] tests pass in CI
+- [x] tests pass in CI
 - [x] full loop playable start to finish
 
 When all three are ticked: open **one** issue titled `Ready for playtest` with label `ready-for-playtest`.
