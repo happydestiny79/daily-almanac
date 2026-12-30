@@ -1,6 +1,6 @@
 # Status — The Daily Almanac
 
-_Updated: 2026-12-28 by peggyo_
+_Updated: 2026-12-29 by peggyo_
 
 ## Live URL
 
@@ -11,24 +11,27 @@ _Updated: 2026-12-28 by peggyo_
 ## What's playable
 
 - Fresh onboarding → 20-question daily check-in (Quick Math, Pattern & Word / Color & Word, Clock Work, Calendar) → results → Almanac page.
+- Second station pack: percent and rounding math, clock hours, and calendar month-length prompts rotate into the existing four stations.
 - Pages shelf, calendar, stats, settings, and the Almanac+ demo store.
 - Not playable yet: real store/payment and cloud sync; the store is a local demo.
 
 ## Test results
 
-- Suite: `npm test` → 25/25 passing; `npm run test:e2e` → 6/6 passing, including the full 20-question loop.
-- CI run: [run 52352011566](https://github.com/happydestiny79/daily-almanac/actions/runs/52352011566) — test/e2e green
-- Screenshots: [ready-screenshots artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/52352011566/artifacts) — phone 390×844 and desktop 1440×900
-- Device: not device-tested yet; Playwright iPhone 13 viewport 390×844.
+- Suite: `npm test` → 27/27 passing (19 engine + 8 storage); `npm run test:e2e` → 7/7 passing, including mobile and desktop full 20-question loops and the new station families.
+- CI run: [run 52457339823](https://github.com/happydestiny79/daily-almanac/actions/runs/52457339823) — test/e2e green
+- Screenshots: [ready-screenshots artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/52457339823/artifacts) — phone 390×844 and desktop 1440×900
+- Live full loop: 20/20, full station titles, Almanac page opens, no overflow.
+- Device: not device-tested yet; Playwright iPhone 13 viewport 390×844 and 1440×900 desktop viewport.
 
 ## Known bugs
 
-- Live build before PR #13 shows short station labels (Math, Pattern, Clock, Calendar); PR #13 switches results to full titles. Reproduce: complete any full check-in and read the By station rows.
-- No device-tested defects. Playwright is Chromium at phone width; no WebKit/visual snapshots.
+- No known full-loop defects. Local mobile and desktop full loops pass 20/20 with full station titles and no overflow.
+- Live deploy still serves pack 1 until PR #16 merges; pack-2 prompts are not live yet.
+- No device-tested defects. Playwright is Chromium at phone and desktop viewports; no WebKit/visual snapshots.
 
 ## Next step
 
-- Merge PR #13, deploy, and confirm the live full loop with full titles. Ready issue #14 is open for playtest.
+- Merge PR #16, deploy, run the live full loop, and re-open `Ready for playtest` only if the gate holds; issue #14 stays closed.
 
 ## Ready gate
 
