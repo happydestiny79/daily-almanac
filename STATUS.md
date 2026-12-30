@@ -1,6 +1,6 @@
 # Status — The Daily Almanac
 
-_Updated: 2026-12-29 by peggyo_
+_Updated: 2026-12-30 by peggyo_
 
 ## Live URL
 
@@ -18,20 +18,19 @@ _Updated: 2026-12-29 by peggyo_
 ## Test results
 
 - Suite: `npm test` → 27/27 passing (19 engine + 8 storage); `npm run test:e2e` → 7/7 passing, including mobile and desktop full 20-question loops and the new station families.
-- CI run: [run 52457339823](https://github.com/happydestiny79/daily-almanac/actions/runs/52457339823) — test/e2e green
-- Screenshots: [ready-screenshots artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/52457339823/artifacts) — phone 390×844 and desktop 1440×900
-- Live full loop: 20/20, full station titles, Almanac page opens, no overflow.
+- CI run: [run 52842134867](https://github.com/happydestiny79/daily-almanac/actions/runs/52842134867) — merge CI green; Pages run [52842132170](https://github.com/happydestiny79/daily-almanac/actions/runs/52842132170) green.
+- Screenshots: [ready-screenshots artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/52457339823/artifacts) — phone 390×844 and desktop 1440×900 (PR build; live loop checked separately)
+- Live full loop: 20/20, full station titles, Almanac page opens, no overflow; live check included pack-2 families (percent, rounding, clock hours, month length).
 - Device: not device-tested yet; Playwright iPhone 13 viewport 390×844 and 1440×900 desktop viewport.
 
 ## Known bugs
 
-- No known full-loop defects. Local mobile and desktop full loops pass 20/20 with full station titles and no overflow.
-- Live deploy still serves pack 1 until PR #16 merges; pack-2 prompts are not live yet.
+- No known full-loop defects. Local mobile and desktop full loops and the live mobile full loop pass 20/20 with full station titles and no overflow.
 - No device-tested defects. Playwright is Chromium at phone and desktop viewports; no WebKit/visual snapshots.
 
 ## Next step
 
-- Merge PR #16, deploy, run the live full loop, and re-open `Ready for playtest` only if the gate holds; issue #14 stays closed.
+- Re-open `Ready for playtest` with the live URL and this STATUS link; next step is playtest feedback.
 
 ## Ready gate
 
