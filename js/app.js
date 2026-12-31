@@ -412,7 +412,7 @@
       E.ROUNDS.map((round) => (
         '<li class="station-item station-item--' + round.id + '">' +
         '<span class="station-index" aria-hidden="true">' + pad2(round.number) + '</span>' +
-        '<span class="station-icon station-icon--' + round.id + '">' + icon(round.id) + '</span>' +
+        '<span class="station-icon">' + icon(round.id) + '</span>' +
         '<span class="station-copy"><strong>' + esc(round.title) + '</strong><small>' + esc(round.short) + ' · 5 questions</small></span>' +
         '</li>'
       )).join('') +
