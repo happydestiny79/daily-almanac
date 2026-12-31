@@ -21,8 +21,8 @@ _Updated: 2026-12-31 by peggyo_
 
 - Suite: `npm test` → 27/27 passing (19 engine + 8 storage); `npm run test:e2e` → 8/8 passing, including the new results-review test, mobile/desktop full 20-question loops, and the station families.
 - Local visual run: six non-blank screenshots — home, results, and page at 390×844 and 1440×900 — generated in `test-results/ready-*.png`.
-- CI run: PR #23 merge CI 53055253734 and Pages 53055251755 green; PR #24 pending.
-- Screenshots: [PR #23 artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/53055253734/artifacts/18367565727) — six non-blank states; PR #24 changes the home captures from onboarding to the actual home page and adds ritual-strip/station-row assertions. PR #24 artifact pending.
+- CI run: PR #24 merge CI 53055994597 and Pages 53055992999 green.
+- Screenshots: [PR #24 artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/53055994597/artifacts/18366988994) — six non-blank states; home captures are the actual home page with ritual strip and four station rows, and results/page are one-miss states at phone/desktop.
 - Live visual check: station icons return four station tints, results 19/20 with one review item, almanac sheet opens at top (y≈100), full loop 20/20, zero overflow.
 - Live full loop: 20/20, full station titles, Almanac page opens, no overflow; live check included pack-2 families.
 - Live review check: 19/20 with exactly one review item showing "Your answer" and "Correct", zero overflow.
@@ -37,12 +37,12 @@ _Updated: 2026-12-31 by peggyo_
 
 ## Next step
 
-- Open PR #24, confirm CI/Pages are green, merge, verify the six-state artifact captures the actual home page with the ritual strip and station rows, then update STATUS and re-open `Ready for playtest` only if the gate holds.
+- Re-open `Ready for playtest` with the live URL and this STATUS link; next step is playtest feedback.
 
 ## Ready gate
 
 - [x] live URL loads
-- [ ] tests pass in CI
+- [x] tests pass in CI
 - [x] full loop playable start to finish
 
 When all three are ticked: open **one** issue titled `Ready for playtest` with label `ready-for-playtest`.
