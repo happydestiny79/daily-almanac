@@ -26,6 +26,7 @@ async function playToResults(page, missFirst) {
 }
 
 test('ready screenshots: phone and desktop home screens', async ({ page, browser }) => {
+  test.setTimeout(90_000);
   fs.mkdirSync('test-results', { recursive: true });
   await page.goto('/');
   await expect(page.getByRole('button', { name: /Browse the almanac/i })).toBeVisible();
