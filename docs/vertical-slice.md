@@ -57,13 +57,15 @@ Sessions are stored separately from completed history. Completing a day writes t
 ## Visual and interaction design
 
 - Warm paper background, ink text, deep-green accent, gold details.
+- A four-station color system: Math (green), Color & Word (coral), Clock Work (ochre), and Calendar (blue). Icon tiles, home ritual dots, result stats/bars, and the almanac page rails share the same colors.
 - Serif display headings, clean sans body and answer labels.
-- A single paper sheet centered on a soft desk-like background.
+- A single paper sheet centered on a soft desk-like background, with a ritual strip and numbered station rows on the home card.
+- Tactile cards, a wax-seal ring on the result stamp, and a ruled almanac page with a red margin rule and a colored rail per station.
 - Large, generous answer buttons; 2x2 for numeric/color options, single-column for longer date options.
 - Stamp, card, and calendar motifs rather than game icons, particles, or pop-ups.
 - Immediate feedback with both color and an icon/text label, not color alone.
 - Explicit Continue after feedback so the user controls pace; no timed pressure.
-- Reduced-motion support and an extra-large text setting.
+- Reduced-motion support and an extra-large text setting; pages open at the top of the sheet.
 
 The visual direction is intentionally quiet: no sound by default, no confetti, no streak-shaming copy. The stamp on completion is the main reward moment.
 
@@ -103,8 +105,9 @@ The prototype includes an **Almanac+ store preview**: benefits, a one-time price
 - Almanac+ store preview: store modal shows benefits/price; Demo unlock persists and changes the settings card to Unlocked; Restore purchases shows the local/locked state; mobile has no horizontal overflow.
 - Almanac page: results and calendar “View page” open a paper sheet with date, score, four station rows, note, stamp, pace/time, Print page, and Back; back returns to the previous view; no horizontal overflow at phone width.
 - Almanac pages shelf: home Pages link appears once pages exist; cards are newest-first, show date/score/note, open the page, and back returns home; no horizontal overflow at phone width.
-- Station packs: pack 1 adds three-add and multiply-ten math plus forward/backward elapsed clock and date arithmetic; pack 2 adds percent and rounding math, clock hours, and calendar month-length prompts. 27/27 unit + 7/7 Playwright pass; the e2e suite checks the new families in the browser bundle, runs mobile and desktop full 20-question loops, and uploads phone/desktop ready screenshots.
-- Playwright suite: 7 mobile-context tests (fresh onboarding, two-day pages shelf newest-first/open/back, generated new station families, seeded results with four stations and page entry, full 20-question loop, ready screenshots, desktop full loop at 1440×900); CI runs a separate e2e job and uploads `ready-screenshots`.
+- Station packs: pack 1 adds three-add and multiply-ten math plus forward/backward elapsed clock and date arithmetic; pack 2 adds percent and rounding math, clock hours, and calendar month-length prompts. 27/27 unit + 8/8 Playwright pass; the e2e suite checks the new families in the browser bundle, runs mobile and desktop full 20-question loops, and uploads six ready screenshots (home, results, and page at phone and desktop sizes).
+- Visual pass: four-station color system, home ritual strip, numbered station rows, tactile review cards, wax-seal stamp ring, ruled almanac page with margin rule and colored station rails, short rise/press motion, reduced-motion support, and scroll-to-top when opening a page. Six non-blank screenshots were produced locally for phone and desktop home/results/page states.
+- Playwright suite: 8 tests — fresh onboarding, two-day pages shelf newest-first/open/back, generated new station families, seeded results with four stations and page entry, mobile full 20-question loop, desktop full loop at 1440×900, ready screenshots, and results review; CI runs a separate e2e job and uploads six ready screenshots.
 - Privacy page: Settings → About opens `privacy.html`; the page loads its local content and returns to the app; `sw.js` precaches `privacy.html` under cache v8.
 - Layout checks found no horizontal overflow on stats or results at phone width, and no clipped prompt boxes across stations and results.
 

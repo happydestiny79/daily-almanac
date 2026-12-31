@@ -2,6 +2,8 @@
 
 A calm, three-minute daily brain check-in built as a small PWA: four stations, 20 quick questions, one stamp for today. It is a vertical slice of the paper-and-pencil almanac concept — no accounts, no subscription nags, and no live-ops content treadmill.
 
+The visual system keeps the paper-and-ink mood but makes the four stations legible at a glance: Math, Color & Word, Clock Work, and Calendar each get a color and a tinted icon tile; the home ritual strip previews the day; result stats and bars use the same station colors; review items sit on tactile cards; the stamp gains a wax-seal ring; and the almanac page gets a ruled margin, a red margin rule, and a colored rail for each station. Motion is limited to a short card rise and button press, and reduced-motion settings turn it off.
+
 Live on GitHub Pages: https://happydestiny79.github.io/daily-almanac/
 
 ## Run it
@@ -30,7 +32,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The engine tests cover deterministic daily generation, date boundaries, correct answers for every math/stroop/clock/calendar item (including missing-value math, elapsed clock prompts, and date arithmetic), single-correct-option guarantees, pattern Stroop, and per-station result labels. There are 27 unit tests in total (19 engine + 8 storage). The Playwright suite covers fresh onboarding, a two-day pages shelf (newest-first, page open/back), generated new station families, a seeded results screen with four station rows and a page entry, a full 20-question loop that answers every question, reaches results, and opens the day's page, a desktop full loop at 1440×900, and two ready screenshots (phone and desktop) that CI uploads. The full loops are the end-to-end regression; the other checks stay targeted.
+The engine tests cover deterministic daily generation, date boundaries, correct answers for every math/stroop/clock/calendar item (including missing-value math, elapsed clock prompts, and date arithmetic), single-correct-option guarantees, pattern Stroop, and per-station result labels. There are 27 unit tests in total (19 engine + 8 storage). The Playwright suite covers fresh onboarding, a two-day pages shelf (newest-first, page open/back), generated new station families, a seeded results screen with four station rows and a page entry, a full 20-question loop that answers every question, reaches results, and opens the day's page, a desktop full loop at 1440×900, and six ready screenshots (home, results, and page at phone and desktop sizes) that CI uploads. The full loops are the end-to-end regression; the other checks stay targeted.
 
 The prototype was also driven in a real browser at phone and desktop sizes: full 20-question runs, resume after reload, calendar stamps, settings persistence, offline reload, landscape/portrait layouts, and extra-large text.
 
