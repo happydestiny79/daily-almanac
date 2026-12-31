@@ -30,6 +30,10 @@ test('ready screenshots: phone and desktop home screens', async ({ page, browser
   fs.mkdirSync('test-results', { recursive: true });
   await page.goto('/');
   await expect(page.getByRole('button', { name: /Browse the almanac/i })).toBeVisible();
+  await page.locator('[data-action="explore-home"]').click();
+  await expect(page.locator('.page.home')).toBeVisible();
+  await expect(page.locator('.ritual-strip')).toBeVisible();
+  await expect(page.locator('.station-item')).toHaveCount(4);
   await page.waitForTimeout(150);
   await page.screenshot({ path: 'test-results/ready-phone.png' });
 
@@ -45,6 +49,10 @@ test('ready screenshots: phone and desktop home screens', async ({ page, browser
   const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await desktop.goto('/');
   await expect(desktop.getByRole('button', { name: /Browse the almanac/i })).toBeVisible();
+  await desktop.locator('[data-action="explore-home"]').click();
+  await expect(desktop.locator('.page.home')).toBeVisible();
+  await expect(desktop.locator('.ritual-strip')).toBeVisible();
+  await expect(desktop.locator('.station-item')).toHaveCount(4);
   await desktop.waitForTimeout(150);
   await desktop.screenshot({ path: 'test-results/ready-desktop.png' });
 
