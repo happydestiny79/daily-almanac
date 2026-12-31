@@ -1094,6 +1094,26 @@ a {
   color: var(--ink-soft);
 }
 
+.page-review {
+  margin: 1rem 0 1.25rem;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.page-review summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.page-review[open] summary {
+  margin-bottom: 8px;
+}
+
 /* Stats */
 
 .stats-grid {

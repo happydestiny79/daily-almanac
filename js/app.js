@@ -559,6 +559,20 @@
     const stations = page.stations.map((station) => (
       '<div class="page-station"><span>' + esc(station.title) + '</span><strong>' + station.correct + '/' + station.total + '</strong></div>'
     )).join('');
+    const review = page.review || [];
+    const reviewHTML = review.length
+      ? '<details class="page-review"><summary>Review missed (' + review.length + ')</summary>' +
+        review.map((item) => {
+          const chosen = item.options[item.choiceIndex];
+          const correct = item.options[item.correctIndex];
+          return '<div class="review-item">' +
+            '<p class="review-prompt">' + esc(item.prompt) + '</p>' +
+            '<p class="review-answers"><span class="is-wrong">Your answer: ' + esc(chosen ? chosen.label : '') + '</span><br>' +
+            '<span class="is-correct">Correct: ' + esc(correct ? correct.label : '') + '</span></p>' +
+            '</div>';
+        }).join('') +
+        '</details>'
+      : '';
     const isToday = day === today();
     return (
       '<section class="page almanac-page">' +
@@ -568,6 +582,7 @@
       '<p class="page-kicker">' + (isToday ? "Today’s check-in" : 'Almanac page') + '</p>' +
       '<div class="page-score"><strong>' + page.correct + '/' + page.total + '</strong><span>accuracy</span></div>' +
       '<div class="page-stations">' + stations + '</div>' +
+      reviewHTML +
       '<p class="page-note">' + esc(page.note) + '</p>' +
       '<div class="page-stamp" role="img" aria-label="Checked in"><span>Checked in</span><small>' + esc(page.shortDate) + '</small></div>' +
       '<p class="fineprint center">' + esc(page.pace) + ' · ' + esc(page.elapsedLabel) + '</p>' +

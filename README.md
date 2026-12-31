@@ -41,7 +41,7 @@ The prototype was also driven in a real browser at phone and desktop sizes: full
 - **Auto-saving session:** partial progress survives a reload; leaving a session clears it with confirmation.
 - **Streak and calendar:** completed dates are stamped; the calendar shows past, today, future, and closed days.
 - **Results:** accuracy, elapsed time, per-station breakdown, a stamp, and an encouraging note, plus a missed-question review showing your answer and the correct answer (or an empty review when perfect). After a check-in, **View page** opens a designed almanac page with the same summary, a printed-page layout, and a back action; past pages are available from the calendar.
-- **Almanac pages shelf:** once you have stamped days, a Pages link collects them in one place, newest first. Open any page to read or print it.
+- **Almanac pages shelf:** once you have stamped days, a Pages link collects them in one place, newest first. Open any page to read or print it; pages with missed answers include a collapsible Review missed list.
 - **Stats:** a local record of day streak, days stamped, accuracy, average time, a 14-day chart, per-station totals, and a this-week summary.
 - **Share result:** a concise text summary using the device share sheet when available, with a clipboard fallback.
 - **Station packs:** pack 1 adds missing-value, three-add, and multiply-ten math plus forward/backward elapsed clock and date arithmetic. Pack 2 adds percent and rounding math, clock hours, and calendar month-length prompts. These keep the 20 questions from repeating the same formats.
