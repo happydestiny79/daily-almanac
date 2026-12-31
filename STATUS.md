@@ -21,8 +21,9 @@ _Updated: 2026-12-31 by peggyo_
 
 - Suite: `npm test` → 27/27 passing (19 engine + 8 storage); `npm run test:e2e` → 8/8 passing, including the new results-review test, mobile/desktop full 20-question loops, and the station families.
 - Local visual run: six non-blank screenshots — home, results, and page at 390×844 and 1440×900 — generated in `test-results/ready-*.png`.
-- CI run: PR #22 merge CI 52909905161 and Pages 52909903016 green; PR #23 CI pending.
-- Screenshots: [PR #22 artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/52909648366/artifacts/18306044458) — six non-blank states (home/results/page at phone/desktop); PR #23 adds the station-icon color classes and its artifact is pending.
+- CI run: PR #23 merge CI 53055253734 and Pages 53055251755 green; PR #24 pending.
+- Screenshots: [PR #23 artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/53055253734/artifacts/18367565727) — six non-blank states; PR #24 changes the home captures from onboarding to the actual home page and adds ritual-strip/station-row assertions. PR #24 artifact pending.
+- Live visual check: station icons return four station tints, results 19/20 with one review item, almanac sheet opens at top (y≈100), full loop 20/20, zero overflow.
 - Live full loop: 20/20, full station titles, Almanac page opens, no overflow; live check included pack-2 families.
 - Live review check: 19/20 with exactly one review item showing "Your answer" and "Correct", zero overflow.
 - Live page review: 19/20 with one collapsible `Review missed (1)` item containing Your answer/Correct, zero overflow.
@@ -31,13 +32,12 @@ _Updated: 2026-12-31 by peggyo_
 ## Known bugs
 
 - No known full-loop defects. Local mobile and desktop full loops and the live mobile full loop pass 20/20 with full station titles and no overflow; live wrong-answer review shows one item at 19/20 on results and in the opened page.
-- Live station icon tiles still use the base white tile until PR #23 merges; this branch adds the color classes and a screenshot-test timeout.
 - Progress saved before the review change has no review history; results show the empty review and pages show no review section rather than a past review.
 - No device-tested defects. Playwright is Chromium at phone and desktop viewports; no WebKit/visual snapshots.
 
 ## Next step
 
-- Open PR #23, confirm CI/Pages are green, merge, verify live station-icon colors and the six-state screenshots, then update STATUS and re-open `Ready for playtest` only if the gate holds.
+- Open PR #24, confirm CI/Pages are green, merge, verify the six-state artifact captures the actual home page with the ritual strip and station rows, then update STATUS and re-open `Ready for playtest` only if the gate holds.
 
 ## Ready gate
 
