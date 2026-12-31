@@ -38,6 +38,8 @@ test('full loop: answer 20 questions, reach results, and open the page', async (
 
   await page.locator('[data-action="view-page"]').click();
   await expect(page.locator('.almanac-sheet')).toBeVisible();
+  const sheetBox = await page.locator('.almanac-sheet').boundingBox();
+  expect(sheetBox.y).toBeLessThanOrEqual(120);
   await expect(page.locator('.page-station')).toHaveCount(4);
   await page.locator('[data-action="almanac-back"]').click();
   await expect(page.locator('.page.results')).toBeVisible();

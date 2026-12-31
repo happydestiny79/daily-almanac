@@ -410,7 +410,11 @@
     return (
       '<ol class="station-list">' +
       E.ROUNDS.map((round) => (
-        '<li><span class="station-icon">' + icon(round.id) + '</span><span><strong>' + esc(round.title) + '</strong><small>' + esc(round.short) + ' · 5 questions</small></span></li>'
+        '<li class="station-item station-item--' + round.id + '">' +
+        '<span class="station-index" aria-hidden="true">' + pad2(round.number) + '</span>' +
+        '<span class="station-icon">' + icon(round.id) + '</span>' +
+        '<span class="station-copy"><strong>' + esc(round.title) + '</strong><small>' + esc(round.short) + ' · 5 questions</small></span>' +
+        '</li>'
       )).join('') +
       '</ol>'
     );
@@ -450,6 +454,10 @@
         '<div class="start-date">' + esc(E.formatLongToday(new Date())) + '</div>' +
         '<h2>Today’s check-in</h2>' +
         '<p class="lede">Four quick stations. About three minutes. One stamp for the page.</p>' +
+        '<div class="ritual-strip" aria-label="Four stations in today’s check-in">' +
+        E.ROUNDS.map((round) => '<span class="ritual-item ritual-item--' + round.id + '"><span class="ritual-dot" aria-hidden="true"></span>' + esc(round.short) + '</span>').join('') +
+        '<span class="ritual-stamp">One stamp</span>' +
+        '</div>' +
         stationListHTML() +
         '<div class="actions"><button class="btn btn-primary btn-large" data-action="begin">Begin today’s check-in</button></div>' +
         '<div class="home-links">' +
@@ -473,7 +481,7 @@
       '<div><p class="eyebrow">A note for today</p><p>' + esc(dailyNote(day)) + '</p></div>' +
       '</div>' +
       '<div class="home-foot">' +
-      '<span>' + (streak > 0 ? streak + '-day streak' : 'Start your streak') + '</span>' +
+      '<span class="streak-pill">' + (streak > 0 ? streak + '-day streak' : 'Start your streak') + '</span>' +
       '<span>' + Object.keys(state.data.progress.days).length + ' stamped day' + (Object.keys(state.data.progress.days).length === 1 ? '' : 's') + '</span>' +
       '</div>' +
       '</section>'
@@ -490,10 +498,10 @@
     const streak = currentStreak();
     const daysDone = Object.keys(state.data.progress.days).length;
     const accuracy = Math.round(r.accuracy * 100);
-    const rows = r.byRound.map((round) => {
+    const rows = r.byRound.map((round, index) => {
       const percent = round.total ? Math.round((round.correct / round.total) * 100) : 0;
       return (
-        '<div class="breakdown-row">' +
+        '<div class="breakdown-row breakdown-row--' + (index + 1) + '" data-station-index="' + index + '">' +
         '<div class="breakdown-label"><span>' + esc(round.title) + '</span><span>' + round.correct + '/' + round.total + '</span></div>' +
         '<div class="bar" aria-hidden="true"><span style="width:' + percent + '%"></span></div>' +
         '</div>'
@@ -556,8 +564,12 @@
       state.view = 'calendar';
       return calendarHTML();
     }
-    const stations = page.stations.map((station) => (
-      '<div class="page-station"><span>' + esc(station.title) + '</span><strong>' + station.correct + '/' + station.total + '</strong></div>'
+    const stations = page.stations.map((station, index) => (
+      '<div class="page-station page-station--' + (index + 1) + '" data-station-index="' + index + '">' +
+      '<span class="page-station-index" aria-hidden="true">' + pad2(index + 1) + '</span>' +
+      '<span>' + esc(station.title) + '</span>' +
+      '<strong>' + station.correct + '/' + station.total + '</strong>' +
+      '</div>'
     )).join('');
     const review = page.review || [];
     const reviewHTML = review.length
@@ -1239,6 +1251,7 @@
     state.selectedDay = day;
     state.view = 'almanac';
     render();
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
   function dayStart() {
