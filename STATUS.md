@@ -19,27 +19,27 @@ _Updated: 2026-12-31 by peggyo_
 ## Test results
 
 - Suite: `npm test` → 27/27 passing (19 engine + 8 storage); `npm run test:e2e` → 8/8 passing, including the new results-review test, mobile/desktop full 20-question loops, and the station families.
-- CI run: pending PR #20; merge CI 52902749400 and 52903342136 were green before this slice.
-- Screenshots: [previous artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/52902749400/artifacts/18303803299) — phone 390×844 and desktop 1440×900, non-blank (PR #18 build; PR #20 screenshots pending).
+- CI run: [run 52904463239](https://github.com/happydestiny79/daily-almanac/actions/runs/52904463239) — merge CI green; Pages run [52904461717](https://github.com/happydestiny79/daily-almanac/actions/runs/52904461717) green.
+- Screenshots: [ready-screenshots artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/52904463239/artifacts/18304692408) — phone 390×844 and desktop 1440×900, non-blank.
 - Live full loop: 20/20, full station titles, Almanac page opens, no overflow; live check included pack-2 families.
 - Live review check: 19/20 with exactly one review item showing "Your answer" and "Correct", zero overflow.
-- Live page review: pending PR #20; local e2e covers one missed item on results and in the opened page.
+- Live page review: 19/20 with one collapsible `Review missed (1)` item containing Your answer/Correct, zero overflow.
 - Device: not device-tested yet; Playwright iPhone 13 viewport 390×844 and 1440×900 desktop viewport.
 
 ## Known bugs
 
-- No known full-loop defects. Local mobile and desktop full loops and the live mobile full loop pass 20/20 with full station titles and no overflow; live wrong-answer review shows one item at 19/20.
-- Progress saved before the review change has no review history; results show the empty review rather than a past review.
+- No known full-loop defects. Local mobile and desktop full loops and the live mobile full loop pass 20/20 with full station titles and no overflow; live wrong-answer review shows one item at 19/20 on results and in the opened page.
+- Progress saved before the review change has no review history; results show the empty review and pages show no review section rather than a past review.
 - No device-tested defects. Playwright is Chromium at phone and desktop viewports; no WebKit/visual snapshots.
 
 ## Next step
 
-- Merge PR #20, deploy, verify the page review on live, and re-open `Ready for playtest` only if the gate holds.
+- Re-open `Ready for playtest` with the live URL and this STATUS link; next step is playtest feedback.
 
 ## Ready gate
 
 - [x] live URL loads
-- [ ] tests pass in CI
+- [x] tests pass in CI
 - [x] full loop playable start to finish
 
 When all three are ticked: open **one** issue titled `Ready for playtest` with label `ready-for-playtest`.
