@@ -373,6 +373,11 @@ test('summarizeSession counts correct answers, time, and per-station totals', ()
   const bad = E.summarizeSession(session, allWrong(session), '2026-12-25T12:00:00.000Z');
   assert.equal(bad.correct, 0);
   assert.equal(bad.accuracy, 0);
+  assert.equal(bad.review.length, 20);
+  assert.equal(bad.review[0].prompt, session.questions[0].prompt);
+  assert.equal(bad.review[0].choiceIndex, allWrong(session)[0].choiceIndex);
+  assert.equal(bad.review[0].correctIndex, session.questions[0].correctIndex);
+  assert.deepEqual(good.review, []);
   bad.byRound.forEach((r) => assert.equal(r.correct, 0));
 });
 

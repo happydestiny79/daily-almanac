@@ -29,6 +29,7 @@ test('full loop: answer 20 questions, reach results, and open the page', async (
   const labels = await page.locator('.breakdown-label > span:first-child').allTextContents();
   const stroopLabel = await page.evaluate(() => AlmanacStorage.loadData().settings.stroopMode === 'pattern' ? 'Pattern & Word' : 'Color & Word');
   expect(labels).toEqual(['Quick Math', stroopLabel, 'Clock Work', 'Calendar']);
+  await expect(page.locator('.review-empty')).toBeVisible();
   await expect(page.locator('[data-action="view-page"]')).toBeVisible();
 
   const saved = await page.evaluate(() => AlmanacStorage.loadData().progress.days[AlmanacEngine.todayKey()]);

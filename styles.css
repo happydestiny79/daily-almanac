@@ -1046,6 +1046,54 @@ a {
   background: var(--accent);
 }
 
+/* Results review */
+
+.review {
+  margin: 1.5rem 0;
+}
+
+.review h3 {
+  margin-bottom: 0.9rem;
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.review-item {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.review-prompt {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.review-answers {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.review-answers .is-wrong {
+  color: #8a3f35;
+}
+
+.review-answers .is-correct {
+  color: var(--good);
+}
+
+.review-empty p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
 /* Stats */
 
 .stats-grid {
