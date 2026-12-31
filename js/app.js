@@ -500,6 +500,20 @@
       );
     }).join('');
 
+    const review = r.review || [];
+    const reviewHTML = review.length
+      ? '<section class="review"><h3>Review missed</h3>' +
+        review.map((item) => {
+          const chosen = item.options[item.choiceIndex];
+          const correct = item.options[item.correctIndex];
+          return '<div class="review-item">' +
+            '<p class="review-prompt">' + esc(item.prompt) + '</p>' +
+            '<p class="review-answers"><span class="is-wrong">Your answer: ' + esc(chosen ? chosen.label : '') + '</span><br>' +
+            '<span class="is-correct">Correct: ' + esc(correct ? correct.label : '') + '</span></p>' +
+            '</div>';
+        }).join('') + '</section>'
+      : '<section class="review review-empty"><h3>Review missed</h3><p>Nothing missed this check-in.</p></section>';
+
     return (
       '<section class="page results">' +
       '<div class="result-head">' +
@@ -517,6 +531,7 @@
       '<h3>By station</h3>' +
       rows +
       '</div>' +
+      reviewHTML +
       '<div class="actions">' +
       (isToday
         ? '<button class="btn btn-primary" data-action="open-calendar">View calendar</button>' +

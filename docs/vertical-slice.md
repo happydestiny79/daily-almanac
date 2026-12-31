@@ -22,7 +22,7 @@ The selected concept is deliberately narrow: one check-in per day, four stations
 1. Open the app. Today's date and current streak are visible.
 2. Begin the daily check-in: four stations, five questions each.
 3. Answer multiple-choice questions with immediate feedback. The session auto-saves.
-4. Finish to receive a stamp, accuracy/time summary, per-station breakdown, and a short encouraging note.
+4. Finish to receive a stamp, accuracy/time summary, per-station breakdown, a missed-question review (your answer vs correct, or empty when perfect), and a short encouraging note.
 5. Open Stats for a local record: streak, days stamped, accuracy, average time, a 14-day chart, per-station totals, and a this-week summary.
 6. Share the result as text when it is worth sharing. The calendar keeps the history.
 

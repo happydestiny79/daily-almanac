@@ -29,6 +29,7 @@ test('full loop desktop: complete 20 questions and keep the layout usable', asyn
   const labels = await page.locator('.breakdown-label > span:first-child').allTextContents();
   const stroopLabel = await page.evaluate(() => AlmanacStorage.loadData().settings.stroopMode === 'pattern' ? 'Pattern & Word' : 'Color & Word');
   expect(labels).toEqual(['Quick Math', stroopLabel, 'Clock Work', 'Calendar']);
+  await expect(page.locator('.review-empty')).toBeVisible();
 
   await page.locator('[data-action="view-page"]').click();
   await expect(page.locator('.almanac-sheet')).toBeVisible();

@@ -664,6 +664,20 @@
       }
     });
 
+    const review = [];
+    session.questions.forEach((q, i) => {
+      const answer = answers[i];
+      if (!answer || answer.correct) return;
+      review.push({
+        round: q.round,
+        roundTitle: q.roundTitle,
+        prompt: q.prompt,
+        options: q.options,
+        choiceIndex: answer.choiceIndex,
+        correctIndex: q.correctIndex
+      });
+    });
+
     return {
       date: session.date,
       completedAt: completedAt || new Date().toISOString(),
@@ -671,7 +685,8 @@
       correct: correctCount,
       accuracy: total ? correctCount / total : 0,
       elapsedMs: elapsedMs,
-      byRound: byRound
+      byRound: byRound,
+      review: review
     };
   }
 
