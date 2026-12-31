@@ -737,6 +737,14 @@
         short: round.short,
         correct: round.correct,
         total: round.total
+      })),
+      review: (summary.review || []).map((item) => ({
+        round: item.round,
+        roundTitle: item.roundTitle,
+        prompt: item.prompt,
+        options: item.options,
+        choiceIndex: item.choiceIndex,
+        correctIndex: item.correctIndex
       }))
     };
   }

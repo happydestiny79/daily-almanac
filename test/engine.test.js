@@ -405,6 +405,10 @@ test('buildAlmanacPage is deterministic and complete', () => {
   assert.equal(page.stations.length, 4);
   assert.equal(page.stations.reduce((sum, station) => sum + station.correct, 0), summary.correct);
   assert.equal(page.elapsedLabel, E.formatDuration(summary.elapsedMs));
+  assert.equal(page.review.length, summary.review.length);
+  assert.equal(page.review[0].prompt, summary.review[0].prompt);
   assert.deepEqual(E.buildAlmanacPage(summary), page);
+  const clean = E.summarizeSession(session, allCorrect(session));
+  assert.equal(E.buildAlmanacPage(clean).review.length, 0);
   assert.equal(E.buildAlmanacPage(null), null);
 });

@@ -26,4 +26,9 @@ test('results review shows one missed question with the correct answer', async (
   const reviewText = await page.locator('.review-item').innerText();
   expect(reviewText).toContain('Your answer:');
   expect(reviewText).toContain('Correct:');
+
+  await page.locator('[data-action="view-page"]').click();
+  await expect(page.locator('.almanac-sheet')).toBeVisible();
+  await expect(page.locator('.page-review')).toHaveCount(1);
+  await expect(page.locator('.page-review')).toContainText('Review missed (1)');
 });
