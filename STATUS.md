@@ -13,16 +13,16 @@ _Updated: 2026-12-31 by peggyo_
 - Fresh onboarding → 20-question daily check-in (Quick Math, Pattern & Word / Color & Word, Clock Work, Calendar) → results → Almanac page.
 - Home uses a ritual strip and numbered, color-coded station rows, with icon tiles in the same station colors; results use color-coded stats and bars, tactile review cards, and a wax-seal stamp; the almanac page uses a ruled margin, red margin rule, and colored station rails. Motion is short and reduced-motion aware.
 - Results page: accuracy, elapsed time, per-station breakdown, a missed-question review (your answer vs correct), or an empty review when perfect, a stamp, and an encouraging note.
-- Seventh station pack: sequence/pattern math, next-or-previous month calendar prompts, and a seventh Plaid Stroop pattern rotate into the existing four stations.
-- Accessibility pass: modals now trap focus, label their dialog from the visible heading, close on Escape, and return focus to the opener; keyboard play moves focus from answer to Continue and from Continue to the next option/next-station. Service worker cache bumped to v16.
+- Eighth station pack: order-of-operations math, weekday-forward calendar prompts, and an eighth Spiral Stroop pattern rotate into the existing four stations.
+- Accessibility pass: modals now trap focus, label their dialog from the visible heading, close on Escape, and return focus to the opener; keyboard play moves focus from answer to Continue and from Continue to the next option/next-station. Service worker cache bumped to v17.
 - Pages shelf, calendar, stats, settings, and the Almanac+ demo store. Opened pages include a collapsible Review missed list when the day has misses.
 - Not playable yet: real store/payment and cloud sync; the store is a local demo.
 
 ## Test results
 
-- Suite: `npm test` → 34/34 passing (26 engine + 8 storage); `npm run test:e2e` → 10/10 passing, including modal focus trapping/labels/focus return, keyboard answer/continue/next-question focus, the new results-review test, mobile/desktop full 20-question loops, and the station families.
+- Suite: `npm test` → 35/35 passing (27 engine + 8 storage); `npm run test:e2e` → 10/10 passing, including modal focus trapping/labels/focus return, keyboard answer/continue/next-question focus, the new results-review test, mobile/desktop full 20-question loops, and the station families.
 - Local visual run: six non-blank screenshots — home, results, and page at 390×844 and 1440×900 — generated in `test-results/ready-*.png`.
-- CI run: PR #28 checks green (run 53084421545); merge CI 53089141461 and Pages green. PR #29 checks `test` and `e2e` green (run 53089620278); merge CI 53089755271 and Pages 53089753826 green. PR #31 checks green (run 53090511045); merge CI 53090603034 and Pages 53090601630 green. PR #33 checks `test` and `e2e` green (run 53099018420); merge CI 53099121079 and Pages 53099119851 green. PR #35 checks `test` and `e2e` green (run 53100438811); merge CI 53100591636 and Pages 53100590769 green. PR #37 checks `test` and `e2e` green (run 53101269490); merge CI 53101441043 and Pages 53101439528 green.
+- CI run: PR #28 checks green (run 53084421545); merge CI 53089141461 and Pages green. PR #29 checks `test` and `e2e` green (run 53089620278); merge CI 53089755271 and Pages 53089753826 green. PR #31 checks green (run 53090511045); merge CI 53090603034 and Pages 53090601630 green. PR #33 checks `test` and `e2e` green (run 53099018420); merge CI 53099121079 and Pages 53099119851 green. PR #35 checks `test` and `e2e` green (run 53100438811); merge CI 53100591636 and Pages 53100590769 green. PR #37 checks `test` and `e2e` green (run 53101269490); merge CI 53101441043 and Pages 53101439528 green. PR #39 checks `test` and `e2e` green (run 53187286449); merge CI 53187428965 and Pages 53187427520 green.
 - Screenshots: [PR #24 artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/53055994597/artifacts/18366988994) — six non-blank states; home captures are the actual home page with ritual strip and four station rows, and results/page are one-miss states at phone/desktop.
 - Live visual check: station icons return four station tints, results 19/20 with one review item, almanac sheet opens at top (y≈100), full loop 20/20, zero overflow.
 - Live full loop: 20/20, full station titles, Almanac page opens, no overflow; live check included pack-2 families.
@@ -32,6 +32,7 @@ _Updated: 2026-12-31 by peggyo_
 - Live fifth pack: 40 sessions scanned; money prompts 25, leap-day prompts 1, Wave pattern uses 36, with no page errors.
 - Live sixth pack: 50 sessions scanned; average prompts 23, week prompts 2, Zigzag pattern uses 41, with no page errors; live full loop 20/20 and page open with zero overflow.
 - Live seventh pack: 60 sessions scanned; sequence prompts 21, month-name prompts 2, Plaid pattern uses 43, with no page errors; live full loop 20/20 and page open with zero overflow.
+- Live eighth pack: 60 sessions scanned; order prompts 21, weekday-forward prompts 124, Spiral pattern uses 32, with no page errors; live full loop 20/20 and page open with zero overflow.
 - Live review check: 19/20 with exactly one review item showing "Your answer" and "Correct", zero overflow.
 - Live page review: 19/20 with one collapsible `Review missed (1)` item containing Your answer/Correct, zero overflow.
 - Device: not device-tested yet; Playwright iPhone 13 viewport 390×844 and 1440×900 desktop viewport.
@@ -44,7 +45,7 @@ _Updated: 2026-12-31 by peggyo_
 
 ## Next step
 
-- Continue with an eighth station pack or an accessibility/usability follow-up; after that slice, re-open `Ready for playtest` with the new PR and live evidence.
+- Continue with a ninth station pack or an accessibility/usability follow-up; after that slice, re-open `Ready for playtest` with the new PR and live evidence.
 
 ## Ready gate
 
