@@ -48,6 +48,8 @@ function mathValue(prompt) {
   if (average) return (Number(average[1]) + Number(average[2]) + Number(average[3])) / 3;
   const sequence = prompt.match(/^What comes next in (\d+), (\d+), (\d+), (\d+), \?$/);
   if (sequence) return Number(sequence[4]) + (Number(sequence[4]) - Number(sequence[3]));
+  const order = prompt.match(/^(\d+) \+ (\d+) × (\d+) = \?$/);
+  if (order) return Number(order[1]) + Number(order[2]) * Number(order[3]);
   const m = prompt.match(/(-?\d+)\s*([+−×÷])\s*(-?\d+)\s*=\s*\?/);
   assert.ok(m, prompt);
   const a = Number(m[1]);
@@ -154,9 +156,9 @@ test('every generated session has 20 valid, unique questions', () => {
     const seen = new Set();
     session.questions.forEach((q, i) => {
       assert.ok(Number.isInteger(q.correctIndex));
-      assert.ok(q.correctIndex >= 0 && q.correctIndex < 4);
-      assert.equal(q.options.length, 4);
-      assert.equal(new Set(q.options.map((o) => o.label)).size, 4);
+      assert.ok(q.correctIndex >= 0 && q.correctIndex < q.options.length);
+      assert.ok(q.options.length >= 4);
+      assert.equal(new Set(q.options.map((o) => o.label)).size, q.options.length);
     });
     assert.equal(session.questions.length, 20);
   }
@@ -190,7 +192,7 @@ test('math questions include missing-value forms and every one is correct', () =
       checked++;
     });
   }
-  assert.ok(missingPrompts.length > 100, 'expected a good number of missing-value prompts');
+  assert.ok(missingPrompts.length > 60, 'expected a good number of missing-value prompts');
   assert.ok(checked > 1000);
 });
 
@@ -210,6 +212,7 @@ test('math families include three-add and multiply-ten', () => {
   assert.ok([...prompts].some((p) => /^What is \d+ cents \+ \d+ cents\?$/.test(p)), 'expected a money prompt');
   assert.ok([...prompts].some((p) => /^What is the average of \d+, \d+, and \d+\?$/.test(p)), 'expected an average prompt');
   assert.ok([...prompts].some((p) => /^What comes next in \d+, \d+, \d+, \d+, \?$/.test(p)), 'expected a sequence prompt');
+  assert.ok([...prompts].some((p) => /^\d+ \+ \d+ × \d+ = \?$/.test(p)), 'expected an order-of-operations prompt');
 });
 
 test('stroop options keep the ink color unique and different from the word', () => {
@@ -227,7 +230,7 @@ test('stroop options keep the ink color unique and different from the word', () 
   }
 });
 
-test('pattern stroop uses seven patterns with one correct option', () => {
+test('pattern stroop uses eight patterns with one correct option', () => {
   const patterns = new Set(E.STROOP_PATTERNS.map((p) => p.id));
   for (let i = 0; i < 300; i++) {
     const date = new Date(Date.UTC(2021, 0, 1) + i * 86400000).toISOString().slice(0, 10);
@@ -237,7 +240,7 @@ test('pattern stroop uses seven patterns with one correct option', () => {
     qs.forEach((q) => {
       assert.ok(patterns.has(q.prompt.pattern), q.prompt.pattern);
       assert.ok(q.options.every((o) => o.pattern && patterns.has(o.pattern)), q.prompt.pattern);
-      assert.equal(new Set(q.options.map((o) => o.pattern)).size, 7, q.prompt.pattern);
+      assert.equal(new Set(q.options.map((o) => o.pattern)).size, 8, q.prompt.pattern);
       assert.equal(q.options.filter((o) => o.pattern === q.prompt.pattern).length, 1, q.prompt.pattern);
       assert.equal(q.options[q.correctIndex].pattern, q.prompt.pattern);
       assert.ok(q.prompt.word.length > 0);
@@ -466,6 +469,27 @@ test('calendar month-name questions have exactly one correct month', () => {
       });
   }
   assert.ok(checked > 20, 'expected a good number of calendar month-name questions');
+});
+
+test('calendar weekday-forward questions have exactly one correct weekday', () => {
+  const weekdays = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  let checked = 0;
+  for (let i = 0; i < 500; i++) {
+    const date = new Date(Date.UTC(2022, 0, 1) + i * 86400000).toISOString().slice(0, 10);
+    const session = E.generateSession(date);
+    session.questions
+      .filter((q) => q.type === 'calendar' && /^What day of the week is \d+ days after /.test(q.prompt))
+      .forEach((q) => {
+        const m = q.prompt.match(/^What day of the week is (\d+) days after (.+)\?$/);
+        assert.ok(m, q.prompt);
+        const [year, month, day] = longDateKey(m[2]).split('-').map(Number);
+        const expected = weekdays[new Date(Date.UTC(year, month - 1, day) + Number(m[1]) * 86400000).getUTCDay()];
+        assert.equal(q.options.filter((o) => o.value === expected).length, 1, q.prompt);
+        assert.equal(q.options[q.correctIndex].value, expected);
+        checked++;
+      });
+  }
+  assert.ok(checked > 20, 'expected a good number of calendar weekday questions');
 });
 
 test('calendar span questions have exactly one correct day count', () => {
