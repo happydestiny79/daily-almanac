@@ -25,7 +25,7 @@ test('results can generate and download a share card', async ({ page }) => {
   await expect(page.locator('.modal')).toBeVisible();
   await expect(page.locator('#share-card-image')).toBeVisible();
   const image = page.locator('#share-card-image');
-  expect((await image.getAttribute('src')).startsWith('data:image/png')).toBeTruthy();
+  expect((await image.getAttribute('src')).startsWith('blob:')).toBeTruthy();
   const dimensions = await image.evaluate((img) => ({ width: img.naturalWidth, height: img.naturalHeight }));
   expect(dimensions.width).toBeGreaterThan(500);
   expect(dimensions.height).toBeGreaterThan(500);
