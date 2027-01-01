@@ -22,11 +22,12 @@ _Updated: 2026-12-31 by peggyo_
 
 - Suite: `npm test` → 31/31 passing (23 engine + 8 storage); `npm run test:e2e` → 9/9 passing, including modal focus trapping/labels/focus return, the new results-review test, mobile/desktop full 20-question loops, and the station families.
 - Local visual run: six non-blank screenshots — home, results, and page at 390×844 and 1440×900 — generated in `test-results/ready-*.png`.
-- CI run: PR #28 checks green (run 53084421545); merge CI 53089141461 and Pages green. PR #29 checks `test` and `e2e` green (run 53089620278); merge CI/Pages to be recorded.
+- CI run: PR #28 checks green (run 53084421545); merge CI 53089141461 and Pages green. PR #29 checks `test` and `e2e` green (run 53089620278); merge CI 53089755271 and Pages 53089753826 green.
 - Screenshots: [PR #24 artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/53055994597/artifacts/18366988994) — six non-blank states; home captures are the actual home page with ritual strip and four station rows, and results/page are one-miss states at phone/desktop.
 - Live visual check: station icons return four station tints, results 19/20 with one review item, almanac sheet opens at top (y≈100), full loop 20/20, zero overflow.
 - Live full loop: 20/20, full station titles, Almanac page opens, no overflow; live check included pack-2 families.
 - Live third pack: 14 sessions scanned; fraction prompts 3, clock-span prompts 8, calendar-span prompts 2, with no page errors.
+- Live fourth pack: 14 sessions scanned; ratio prompts 7, clock-unit prompts 1, day-of-year prompts 5, with no page errors.
 - Live review check: 19/20 with exactly one review item showing "Your answer" and "Correct", zero overflow.
 - Live page review: 19/20 with one collapsible `Review missed (1)` item containing Your answer/Correct, zero overflow.
 - Device: not device-tested yet; Playwright iPhone 13 viewport 390×844 and 1440×900 desktop viewport.
@@ -39,7 +40,7 @@ _Updated: 2026-12-31 by peggyo_
 
 ## Next step
 
-- Re-open `Ready for playtest` with the live URL and this STATUS link plus PR #26 pack-3 evidence; next step is playtest feedback.
+- Continue with a fifth station pack or an accessibility/usability follow-up; after that slice, re-open `Ready for playtest` with the new PR and live evidence.
 
 ## Ready gate
 
