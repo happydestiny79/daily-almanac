@@ -89,7 +89,8 @@
     { id: 'dots', name: 'Dots' },
     { id: 'crosshatch', name: 'Crosshatch' },
     { id: 'checker', name: 'Checker' },
-    { id: 'wave', name: 'Wave' }
+    { id: 'wave', name: 'Wave' },
+    { id: 'zigzag', name: 'Zigzag' }
   ];
 
   const pad2 = (n) => String(n).padStart(2, '0');
@@ -250,7 +251,7 @@
     return values.map((value) => ({ label: String(value), value: value }));
   }
 
-  const MATH_KINDS = ['addition', 'subtraction', 'multiplication', 'division', 'missing', 'three-add', 'multiply-ten', 'percent', 'rounding', 'ratio', 'money', 'fraction'];
+  const MATH_KINDS = ['addition', 'subtraction', 'multiplication', 'division', 'missing', 'three-add', 'multiply-ten', 'percent', 'rounding', 'ratio', 'money', 'average', 'fraction'];
 
   function makeMathQuestion(rng, slot, rotation) {
     const kind = MATH_KINDS[(slot + rotation) % MATH_KINDS.length];
@@ -314,6 +315,26 @@
       if (a % place === 0) a += 1;
       answer = Math.round(a / place) * place;
       prompt = 'What is ' + a + ' rounded to the nearest ' + place + '?';
+    } else if (kind === 'average') {
+      let x, y, z, ok = false;
+      for (let i = 0; i < 1000; i++) {
+        x = randInt(rng, 1, 20);
+        y = randInt(rng, 1, 20);
+        answer = randInt(rng, 1, 20);
+        if (answer === x || answer === y) continue;
+        z = 3 * answer - x - y;
+        if (z >= 1 && z <= 20 && z !== x && z !== y) {
+          ok = true;
+          break;
+        }
+      }
+      if (!ok) {
+        x = 1;
+        y = 2;
+        answer = 3;
+        z = 6;
+      }
+      prompt = 'What is the average of ' + x + ', ' + y + ', and ' + z + '?';
     } else if (kind === 'money') {
       const a = randInt(rng, 100, 999);
       const b = randInt(rng, 100, 999);
@@ -687,6 +708,36 @@
     };
   }
 
+  function makeCalendarWeekQuestion(rng) {
+    const year = randInt(rng, 2024, 2028);
+    const month = randInt(rng, 0, 11);
+    const day = randInt(rng, 1, daysInMonth(year, month));
+    const baseKey = year + '-' + pad2(month + 1) + '-' + pad2(day);
+    const weeks = randInt(rng, 1, 4);
+    const targetKey = shiftDateKey(baseKey, weeks * 7);
+    const dates = new Set([targetKey]);
+    let guard = 0;
+    while (dates.size < 4 && guard < 500) {
+      guard++;
+      const y = randInt(rng, 2024, 2028);
+      const m = randInt(rng, 0, 11);
+      const d = randInt(rng, 1, daysInMonth(y, m));
+      const candidate = y + '-' + pad2(m + 1) + '-' + pad2(d);
+      if (candidate === targetKey) continue;
+      dates.add(candidate);
+    }
+    const options = shuffle(rng, Array.from(dates)).map((k) => ({
+      label: formatShortDate(k),
+      value: k
+    }));
+    return {
+      type: 'calendar',
+      prompt: 'What date is ' + weeks + ' weeks after ' + formatLongDate(baseKey) + '?',
+      options: options,
+      correctIndex: options.findIndex((o) => o.value === targetKey)
+    };
+  }
+
   function makeCalendarSpanQuestion(rng) {
     const startYear = randInt(rng, 2024, 2027);
     const startMonth = randInt(rng, 0, 11);
@@ -709,9 +760,10 @@
     if (slot === 2) {
       const roll = rng();
       if (roll < 0.15) return makeCalendarDayOfYearQuestion(rng);
-      if (roll < 0.23) return makeCalendarLeapDayQuestion(rng);
-      if (roll < 0.43) return makeCalendarSpanQuestion(rng);
-      if (roll < 0.83) return makeCalendarMonthLengthQuestion(rng);
+      if (roll < 0.21) return makeCalendarLeapDayQuestion(rng);
+      if (roll < 0.29) return makeCalendarWeekQuestion(rng);
+      if (roll < 0.49) return makeCalendarSpanQuestion(rng);
+      if (roll < 0.89) return makeCalendarMonthLengthQuestion(rng);
       return makeCalendarChoiceQuestion(rng);
     }
     return makeCalendarArithmeticQuestion(rng, slot === 3);
