@@ -14,7 +14,7 @@ _Updated: 2026-12-31 by peggyo_
 - Home uses a ritual strip and numbered, color-coded station rows, with icon tiles in the same station colors; results use color-coded stats and bars, tactile review cards, and a wax-seal stamp; the almanac page uses a ruled margin, red margin rule, and colored station rails. Motion is short and reduced-motion aware.
 - Results page: accuracy, elapsed time, per-station breakdown, a missed-question review (your answer vs correct), or an empty review when perfect, a stamp, and an encouraging note.
 - Fourth station pack: ratio/recipe math, time-unit clock prompts (seconds/minutes), and calendar day-of-year prompts rotate into the existing four stations.
-- Accessibility pass: modals now trap focus, label their dialog from the visible heading, close on Escape, and return focus to the opener. Service worker cache bumped to v12.
+- Accessibility pass: modals now trap focus, label their dialog from the visible heading, close on Escape, and return focus to the opener; keyboard play moves focus from answer to Continue and from Continue to the next option/next-station. Service worker cache bumped to v13.
 - Pages shelf, calendar, stats, settings, and the Almanac+ demo store. Opened pages include a collapsible Review missed list when the day has misses.
 - Not playable yet: real store/payment and cloud sync; the store is a local demo.
 
