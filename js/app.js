@@ -551,6 +551,7 @@
         : '<button class="btn btn-primary" data-action="calendar-back">Back to calendar</button>') +
       '<button class="btn btn-ghost" data-action="view-page">View page</button>' +
       '<button class="btn btn-ghost" data-action="share-result">Share result</button>' +
+      '<button class="btn btn-ghost" data-action="share-card">Share card</button>' +
       '</div>' +
       '<p class="fineprint center">' + esc(E.paceLabel(r.elapsedMs)) + ' · one stamp per day</p>' +
       '</section>'
@@ -673,6 +674,108 @@
     } else {
       fallback();
     }
+  }
+
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = String(text).split(/\s+/);
+    let line = '';
+    let currentY = y;
+    for (const word of words) {
+      const test = line ? line + ' ' + word : word;
+      if (ctx.measureText(test).width > maxWidth && line) {
+        ctx.fillText(line, x, currentY);
+        currentY += lineHeight;
+        line = word;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, x, currentY);
+  }
+
+  function openShareCard() {
+    const r = state.result;
+    if (!r) return;
+    const page = E.buildAlmanacPage(r);
+    if (!page) {
+      showToast('Nothing to share yet');
+      return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#f4ead8';
+    ctx.fillRect(0, 0, 1080, 1350);
+    ctx.strokeStyle = '#3b342c';
+    ctx.lineWidth = 12;
+    ctx.strokeRect(48, 48, 984, 1254);
+
+    ctx.fillStyle = '#3b342c';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 54px Georgia, serif';
+    ctx.fillText('The Daily Almanac', 540, 140);
+    ctx.font = '30px Georgia, serif';
+    ctx.fillText(E.formatLongDate(r.date), 540, 195);
+    ctx.font = 'bold 120px Georgia, serif';
+    ctx.fillText(r.correct + '/' + r.total, 540, 370);
+    ctx.font = '28px Georgia, serif';
+    ctx.fillText('of ' + r.total + ' correct', 540, 430);
+
+    page.stations.forEach((station, index) => {
+      const y = 520 + index * 110;
+      ctx.fillStyle = '#3b342c';
+      ctx.font = '26px Georgia, serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(station.title, 190, y + 25);
+      ctx.textAlign = 'right';
+      ctx.font = 'bold 30px Georgia, serif';
+      ctx.fillText(station.correct + '/' + station.total, 890, y + 25);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#d8c8b0';
+      ctx.fillRect(190, y + 45, 700, 18);
+      const percent = station.total ? station.correct / station.total : 0;
+      ctx.fillStyle = '#8a6b4f';
+      ctx.fillRect(190, y + 45, 700 * percent, 18);
+    });
+
+    ctx.fillStyle = '#3b342c';
+    ctx.font = '24px Georgia, serif';
+    wrapText(ctx, page.note, 190, 1020, 700, 34);
+    ctx.textAlign = 'center';
+    ctx.font = '24px Georgia, serif';
+    ctx.fillText(page.pace + ' · ' + page.elapsedLabel, 540, 1210);
+
+    ctx.strokeStyle = '#9b4f3f';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.arc(850, 1120, 90, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#9b4f3f';
+    ctx.font = 'bold 28px Georgia, serif';
+    ctx.fillText('Checked in', 850, 1110);
+    ctx.font = '22px Georgia, serif';
+    ctx.fillText(E.formatShortDate(r.date), 850, 1155);
+
+    const image = canvas.toDataURL('image/png');
+    openModal(
+      '<div class="modal-head"><h2>Share your day</h2><p>Save this card or download it to send later.</p></div>' +
+      '<div class="share-card-modal"><img id="share-card-image" src="' + image + '" alt="Daily Almanac share card for ' + esc(E.formatLongDate(r.date)) + '"></div>' +
+      '<div class="modal-actions"><button class="btn btn-primary" data-action="download-share-card">Download card</button><button class="btn btn-ghost" data-action="close-modal">Close</button></div>'
+    );
+  }
+
+  function downloadShareCard() {
+    const image = $('#share-card-image');
+    if (!image || !image.src) return;
+    const r = state.result;
+    const link = document.createElement('a');
+    link.href = image.src;
+    link.download = 'daily-almanac-' + (r ? r.date : 'today') + '.png';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    showToast('Card downloaded');
   }
 
   function calendarHTML() {
@@ -1539,6 +1642,14 @@
     }
     if (action === 'share-result') {
       shareResult();
+      return;
+    }
+    if (action === 'share-card') {
+      openShareCard();
+      return;
+    }
+    if (action === 'download-share-card') {
+      downloadShareCard();
       return;
     }
     if (action === 'calendar-back') {
