@@ -249,7 +249,7 @@
     return values.map((value) => ({ label: String(value), value: value }));
   }
 
-  const MATH_KINDS = ['addition', 'subtraction', 'multiplication', 'division', 'missing', 'three-add', 'multiply-ten', 'percent', 'rounding'];
+  const MATH_KINDS = ['addition', 'subtraction', 'multiplication', 'division', 'missing', 'three-add', 'multiply-ten', 'percent', 'rounding', 'fraction'];
 
   function makeMathQuestion(rng, slot, rotation) {
     const kind = MATH_KINDS[(slot + rotation) % MATH_KINDS.length];
@@ -313,6 +313,11 @@
       if (a % place === 0) a += 1;
       answer = Math.round(a / place) * place;
       prompt = 'What is ' + a + ' rounded to the nearest ' + place + '?';
+    } else if (kind === 'fraction') {
+      const fraction = pick(rng, [{ n: 1, d: 2 }, { n: 1, d: 4 }, { n: 3, d: 4 }]);
+      const base = randInt(rng, 2, 30) * fraction.d;
+      answer = (base * fraction.n) / fraction.d;
+      prompt = 'What is ' + fraction.n + '/' + fraction.d + ' of ' + base + '?';
     } else {
       b = randInt(rng, 2, 12);
       const quotient = randInt(rng, 2, 12);
@@ -447,9 +452,28 @@
     };
   }
 
+  function makeClockSpanQuestion(rng) {
+    const duration = randInt(rng, 15, 180);
+    const start = randInt(rng, 0, 720 - duration);
+    const end = start + duration;
+    const startLabel = format12FromMinutes(start);
+    const endLabel = format12FromMinutes(end);
+    const prompt = 'How many minutes are between ' + startLabel + ' and ' + endLabel + '?';
+    const options = uniqueNumericOptions(rng, duration);
+    return {
+      type: 'clock',
+      prompt: prompt,
+      options: options,
+      correctIndex: options.findIndex((o) => o.value === duration)
+    };
+  }
+
   function makeClockQuestion(rng, slot) {
     if (slot === 3) return makeClockElapsedQuestion(rng, false);
-    if (slot === 4) return makeClockElapsedQuestion(rng, true);
+    if (slot === 4) {
+      if (rng() < 0.5) return makeClockSpanQuestion(rng);
+      return makeClockElapsedQuestion(rng, true);
+    }
     if (slot === 2 && rng() < 0.4) return makeClockHoursQuestion(rng, rng() < 0.5);
 
     const hour = randInt(rng, 1, 12);
@@ -575,12 +599,30 @@
     };
   }
 
+  function makeCalendarSpanQuestion(rng) {
+    const startYear = randInt(rng, 2024, 2027);
+    const startMonth = randInt(rng, 0, 11);
+    const startDay = randInt(rng, 1, daysInMonth(startYear, startMonth));
+    const startKey = startYear + '-' + pad2(startMonth + 1) + '-' + pad2(startDay);
+    const offset = randInt(rng, 1, 365);
+    const targetKey = shiftDateKey(startKey, offset);
+    const prompt = 'How many days are between ' + formatLongDate(startKey) + ' and ' + formatLongDate(targetKey) + '?';
+    const options = uniqueNumericOptions(rng, offset);
+    return {
+      type: 'calendar',
+      prompt: prompt,
+      options: options,
+      correctIndex: options.findIndex((o) => o.value === offset)
+    };
+  }
+
   function makeCalendarQuestion(rng, slot) {
     if (slot < 2) return makeCalendarWeekdayQuestion(rng);
     if (slot === 2) {
-      return rng() < 0.4
-        ? makeCalendarMonthLengthQuestion(rng)
-        : makeCalendarChoiceQuestion(rng);
+      const roll = rng();
+      if (roll < 0.2) return makeCalendarSpanQuestion(rng);
+      if (roll < 0.6) return makeCalendarMonthLengthQuestion(rng);
+      return makeCalendarChoiceQuestion(rng);
     }
     return makeCalendarArithmeticQuestion(rng, slot === 3);
   }
