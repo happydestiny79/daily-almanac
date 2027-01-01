@@ -1865,6 +1865,14 @@ a {
   flex: 1 1 160px;
 }
 
+.modal .share-card-modal img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--ink);
+  background: #f4ead8;
+}
+
 /* Toast */
 
 .toast {
