@@ -98,10 +98,13 @@ test('generated session includes the new station families', async ({ page }) => 
   expect(families.math.some((p) => /^What is (10|20|25|50)% of \d+\?$/.test(p))).toBe(true);
   expect(families.math.some((p) => /^What is \d+ rounded to the nearest (10|100)\?$/.test(p))).toBe(true);
   expect(families.math.some((p) => /^What is \d+\/\d+ of \d+\?$/.test(p))).toBe(true);
+  expect(families.math.some((p) => /^A recipe uses \d+ cups for \d+ servings\. How many cups for \d+ servings\?$/.test(p))).toBe(true);
   expect(families.clock.some((p) => /What time (?:was it|will it be) \d+ hours (?:before|after)/.test(p))).toBe(true);
   expect(families.clock.some((p) => /How many minutes are between/.test(p))).toBe(true);
+  expect(families.clock.some((p) => /^How many (?:seconds|minutes) are in /.test(p))).toBe(true);
   expect(families.calendar.some((p) => /^How many days are in \w+ \d+\?$/.test(p))).toBe(true);
   expect(families.calendar.some((p) => /How many days are between/.test(p))).toBe(true);
+  expect(families.calendar.some((p) => /^What date is day \d+ of \d+\?$/.test(p))).toBe(true);
   expect(families.clock.some((p) => /What time was it .* minutes before/.test(p))).toBe(true);
   expect(families.calendar.some((p) => /What date was .* days before/.test(p))).toBe(true);
 });

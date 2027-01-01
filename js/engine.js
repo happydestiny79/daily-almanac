@@ -249,7 +249,7 @@
     return values.map((value) => ({ label: String(value), value: value }));
   }
 
-  const MATH_KINDS = ['addition', 'subtraction', 'multiplication', 'division', 'missing', 'three-add', 'multiply-ten', 'percent', 'rounding', 'fraction'];
+  const MATH_KINDS = ['addition', 'subtraction', 'multiplication', 'division', 'missing', 'three-add', 'multiply-ten', 'percent', 'rounding', 'ratio', 'fraction'];
 
   function makeMathQuestion(rng, slot, rotation) {
     const kind = MATH_KINDS[(slot + rotation) % MATH_KINDS.length];
@@ -313,6 +313,13 @@
       if (a % place === 0) a += 1;
       answer = Math.round(a / place) * place;
       prompt = 'What is ' + a + ' rounded to the nearest ' + place + '?';
+    } else if (kind === 'ratio') {
+      const cups = randInt(rng, 1, 4);
+      const servingsPerBatch = randInt(rng, 2, 8);
+      const batches = randInt(rng, 2, 6);
+      const targetServings = servingsPerBatch * batches;
+      answer = cups * batches;
+      prompt = 'A recipe uses ' + cups + ' cups for ' + servingsPerBatch + ' servings. How many cups for ' + targetServings + ' servings?';
     } else if (kind === 'fraction') {
       const fraction = pick(rng, [{ n: 1, d: 2 }, { n: 1, d: 4 }, { n: 3, d: 4 }]);
       const base = randInt(rng, 2, 30) * fraction.d;
@@ -452,6 +459,22 @@
     };
   }
 
+  function makeClockUnitsQuestion(rng) {
+    const kind = pick(rng, [
+      { label: 'minutes', per: 60, amount: randInt(rng, 1, 10) },
+      { label: 'hours', per: 3600, amount: randInt(rng, 1, 6) }
+    ]);
+    const answer = kind.amount * kind.per;
+    const prompt = 'How many ' + (kind.per === 60 ? 'seconds' : 'minutes') + ' are in ' + kind.amount + ' ' + kind.label + '?';
+    const options = uniqueNumericOptions(rng, answer);
+    return {
+      type: 'clock',
+      prompt: prompt,
+      options: options,
+      correctIndex: options.findIndex((o) => o.value === answer)
+    };
+  }
+
   function makeClockSpanQuestion(rng) {
     const duration = randInt(rng, 15, 180);
     const start = randInt(rng, 0, 720 - duration);
@@ -471,7 +494,9 @@
   function makeClockQuestion(rng, slot) {
     if (slot === 3) return makeClockElapsedQuestion(rng, false);
     if (slot === 4) {
-      if (rng() < 0.5) return makeClockSpanQuestion(rng);
+      const roll = rng();
+      if (roll < 0.2) return makeClockUnitsQuestion(rng);
+      if (roll < 0.7) return makeClockSpanQuestion(rng);
       return makeClockElapsedQuestion(rng, true);
     }
     if (slot === 2 && rng() < 0.4) return makeClockHoursQuestion(rng, rng() < 0.5);
@@ -599,6 +624,38 @@
     };
   }
 
+  function isLeapYear(year) {
+    return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  }
+
+  function daysInYear(year) {
+    return isLeapYear(year) ? 366 : 365;
+  }
+
+  function makeCalendarDayOfYearQuestion(rng) {
+    const year = randInt(rng, 2024, 2028);
+    const dayOfYear = randInt(rng, 1, daysInYear(year));
+    const targetKey = keyFromUTC(Date.UTC(year, 0, 1) + (dayOfYear - 1) * 86400000);
+    const dates = new Set([targetKey]);
+    let guard = 0;
+    while (dates.size < 4 && guard < 500) {
+      guard++;
+      const month = randInt(rng, 0, 11);
+      const day = randInt(rng, 1, daysInMonth(year, month));
+      dates.add(year + '-' + pad2(month + 1) + '-' + pad2(day));
+    }
+    const options = shuffle(rng, Array.from(dates)).map((k) => ({
+      label: formatShortDate(k),
+      value: k
+    }));
+    return {
+      type: 'calendar',
+      prompt: 'What date is day ' + dayOfYear + ' of ' + year + '?',
+      options: options,
+      correctIndex: options.findIndex((o) => o.value === targetKey)
+    };
+  }
+
   function makeCalendarSpanQuestion(rng) {
     const startYear = randInt(rng, 2024, 2027);
     const startMonth = randInt(rng, 0, 11);
@@ -620,8 +677,9 @@
     if (slot < 2) return makeCalendarWeekdayQuestion(rng);
     if (slot === 2) {
       const roll = rng();
-      if (roll < 0.2) return makeCalendarSpanQuestion(rng);
-      if (roll < 0.6) return makeCalendarMonthLengthQuestion(rng);
+      if (roll < 0.15) return makeCalendarDayOfYearQuestion(rng);
+      if (roll < 0.35) return makeCalendarSpanQuestion(rng);
+      if (roll < 0.75) return makeCalendarMonthLengthQuestion(rng);
       return makeCalendarChoiceQuestion(rng);
     }
     return makeCalendarArithmeticQuestion(rng, slot === 3);
