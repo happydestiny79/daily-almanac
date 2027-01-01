@@ -31,7 +31,7 @@ test('results can generate and download a share card', async ({ page }) => {
   expect(dimensions.height).toBeGreaterThan(500);
 
   const downloadPromise = page.waitForEvent('download');
-  await page.locator('[data-action="download-share-card"]').click();
+  await page.locator('#share-card-download').click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^daily-almanac-.*\.png$/);
 

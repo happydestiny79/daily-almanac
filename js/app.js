@@ -761,7 +761,7 @@
     openModal(
       '<div class="modal-head"><h2>Share your day</h2><p>Save this card or download it to send later.</p></div>' +
       '<div class="share-card-modal"><img id="share-card-image" src="' + image + '" alt="Daily Almanac share card for ' + esc(E.formatLongDate(r.date)) + '"></div>' +
-      '<div class="modal-actions"><button class="btn btn-primary" data-action="download-share-card">Download card</button><button class="btn btn-ghost" data-action="close-modal">Close</button></div>'
+      '<div class="modal-actions"><a id="share-card-download" class="btn btn-primary" href="' + image + '" download="daily-almanac-' + esc(r.date) + '.png">Download card</a><button class="btn btn-ghost" data-action="close-modal">Close</button></div>'
     );
   }
 
