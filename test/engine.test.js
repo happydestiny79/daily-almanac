@@ -38,6 +38,8 @@ function mathValue(prompt) {
     const place = Number(rounded[2]);
     return Math.round(Number(rounded[1]) / place) * place;
   }
+  const fraction = prompt.match(/^What is (\d+)\/(\d+) of (\d+)\?$/);
+  if (fraction) return Number(fraction[1]) / Number(fraction[2]) * Number(fraction[3]);
   const m = prompt.match(/(-?\d+)\s*([+−×÷])\s*(-?\d+)\s*=\s*\?/);
   assert.ok(m, prompt);
   const a = Number(m[1]);
@@ -54,6 +56,12 @@ function longDateKey(text) {
   const [month, dayRaw, year] = text.replace(/\.$/, '').split(' ');
   const day = Number(dayRaw.replace(/,/g, ''));
   return year + '-' + String(MONTH_INDEX[month] + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+}
+
+function dayDifference(aKey, bKey) {
+  const [ya, ma, da] = aKey.split('-').map(Number);
+  const [yb, mb, db] = bKey.split('-').map(Number);
+  return Math.abs(Math.round((Date.UTC(yb, mb - 1, db) - Date.UTC(ya, ma - 1, da)) / 86400000));
 }
 
 function clockTarget(prompt) {
@@ -180,6 +188,7 @@ test('math families include three-add and multiply-ten', () => {
   assert.ok([...prompts].some((p) => /^\d+ × 10 = \?$/.test(p)), 'expected a multiply-ten prompt');
   assert.ok([...prompts].some((p) => /^What is (10|20|25|50)% of \d+\?$/.test(p)), 'expected a percent prompt');
   assert.ok([...prompts].some((p) => /^What is \d+ rounded to the nearest (10|100)\?$/.test(p)), 'expected a rounding prompt');
+  assert.ok([...prompts].some((p) => /^What is \d+\/\d+ of \d+\?$/.test(p)), 'expected a fraction prompt');
 });
 
 test('stroop options keep the ink color unique and different from the word', () => {
@@ -219,7 +228,9 @@ test('clock prompts have exactly one matching digital option', () => {
   for (let i = 0; i < 300; i++) {
     const date = new Date(Date.UTC(2022, 0, 1) + i * 86400000).toISOString().slice(0, 10);
     const session = E.generateSession(date);
-    session.questions.filter((q) => q.type === 'clock').forEach((q) => {
+    session.questions
+      .filter((q) => q.type === 'clock' && !/^How many minutes are between /.test(q.prompt))
+      .forEach((q) => {
       const target = clockTarget(q.prompt);
       assert.equal(q.options.filter((o) => o.label === target).length, 1, q.prompt);
       assert.equal(q.options[q.correctIndex].label, target);
@@ -262,6 +273,26 @@ test('clock hours includes forward and backward prompts with one correct option'
   }
   assert.ok(forward > 0, 'expected forward hour prompts');
   assert.ok(backward > 0, 'expected backward hour prompts');
+});
+
+test('clock span questions have exactly one correct numeric answer', () => {
+  let checked = 0;
+  for (let i = 0; i < 500; i++) {
+    const date = new Date(Date.UTC(2022, 0, 1) + i * 86400000).toISOString().slice(0, 10);
+    const session = E.generateSession(date);
+    session.questions
+      .filter((q) => q.type === 'clock' && /^How many minutes are between /.test(q.prompt))
+      .forEach((q) => {
+        const m = q.prompt.match(/^How many minutes are between (\d+):(\d+) and (\d+):(\d+)\?$/);
+        assert.ok(m, q.prompt);
+        const toMinutes = (h, min) => (Number(h) % 12) * 60 + Number(min);
+        const expected = Math.abs(toMinutes(m[3], m[4]) - toMinutes(m[1], m[2]));
+        assert.equal(q.options.filter((o) => o.value === expected).length, 1, q.prompt);
+        assert.equal(q.options[q.correctIndex].value, expected);
+        checked++;
+      });
+  }
+  assert.ok(checked > 100, 'expected a good number of clock-span questions');
 });
 
 test('calendar date questions have exactly one correct weekday option', () => {
@@ -314,6 +345,25 @@ test('calendar month-length questions have exactly one correct answer', () => {
     });
   }
   assert.ok(checked > 100, 'expected a good number of month-length questions');
+});
+
+test('calendar span questions have exactly one correct day count', () => {
+  let checked = 0;
+  for (let i = 0; i < 500; i++) {
+    const date = new Date(Date.UTC(2022, 0, 1) + i * 86400000).toISOString().slice(0, 10);
+    const session = E.generateSession(date);
+    session.questions
+      .filter((q) => q.type === 'calendar' && /^How many days are between /.test(q.prompt))
+      .forEach((q) => {
+        const m = q.prompt.match(/^How many days are between (.+) and (.+)\?$/);
+        assert.ok(m, q.prompt);
+        const expected = dayDifference(longDateKey(m[1]), longDateKey(m[2]));
+        assert.equal(q.options.filter((o) => o.value === expected).length, 1, q.prompt);
+        assert.equal(q.options[q.correctIndex].value, expected);
+        checked++;
+      });
+  }
+  assert.ok(checked > 50, 'expected a good number of calendar-span questions');
 });
 
 test('calendar date-arithmetic questions have exactly one correct date', () => {
