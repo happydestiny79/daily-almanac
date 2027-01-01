@@ -90,7 +90,8 @@
     { id: 'crosshatch', name: 'Crosshatch' },
     { id: 'checker', name: 'Checker' },
     { id: 'wave', name: 'Wave' },
-    { id: 'zigzag', name: 'Zigzag' }
+    { id: 'zigzag', name: 'Zigzag' },
+    { id: 'plaid', name: 'Plaid' }
   ];
 
   const pad2 = (n) => String(n).padStart(2, '0');
@@ -251,7 +252,7 @@
     return values.map((value) => ({ label: String(value), value: value }));
   }
 
-  const MATH_KINDS = ['addition', 'subtraction', 'multiplication', 'division', 'missing', 'three-add', 'multiply-ten', 'percent', 'rounding', 'ratio', 'money', 'average', 'fraction'];
+  const MATH_KINDS = ['addition', 'subtraction', 'multiplication', 'division', 'missing', 'three-add', 'multiply-ten', 'percent', 'rounding', 'ratio', 'money', 'average', 'sequence', 'fraction'];
 
   function makeMathQuestion(rng, slot, rotation) {
     const kind = MATH_KINDS[(slot + rotation) % MATH_KINDS.length];
@@ -347,6 +348,12 @@
       const targetServings = servingsPerBatch * batches;
       answer = cups * batches;
       prompt = 'A recipe uses ' + cups + ' cups for ' + servingsPerBatch + ' servings. How many cups for ' + targetServings + ' servings?';
+    } else if (kind === 'sequence') {
+      const start = randInt(rng, 1, 20);
+      const step = randInt(rng, 1, 8);
+      const terms = [0, 1, 2, 3].map((i) => start + i * step);
+      answer = start + 4 * step;
+      prompt = 'What comes next in ' + terms.join(', ') + ', ?';
     } else if (kind === 'fraction') {
       const fraction = pick(rng, [{ n: 1, d: 2 }, { n: 1, d: 4 }, { n: 3, d: 4 }]);
       const base = randInt(rng, 2, 30) * fraction.d;
@@ -738,6 +745,26 @@
     };
   }
 
+  function makeCalendarMonthNameQuestion(rng) {
+    const direction = rng() < 0.5 ? 'before' : 'after';
+    const current = pick(rng, MONTHS.filter((_, index) => direction === 'before' ? index > 0 : index < MONTHS.length - 1));
+    const currentIndex = MONTHS.indexOf(current);
+    const answer = direction === 'before'
+      ? MONTHS[(currentIndex - 1 + MONTHS.length) % MONTHS.length]
+      : MONTHS[(currentIndex + 1) % MONTHS.length];
+    const others = shuffle(rng, MONTHS.filter((month) => month !== answer)).slice(0, 3);
+    const options = shuffle(rng, [answer].concat(others)).map((month) => ({
+      label: month,
+      value: month
+    }));
+    return {
+      type: 'calendar',
+      prompt: 'Which month comes ' + direction + ' ' + current + '?',
+      options: options,
+      correctIndex: options.findIndex((option) => option.value === answer)
+    };
+  }
+
   function makeCalendarSpanQuestion(rng) {
     const startYear = randInt(rng, 2024, 2027);
     const startMonth = randInt(rng, 0, 11);
@@ -761,9 +788,10 @@
       const roll = rng();
       if (roll < 0.15) return makeCalendarDayOfYearQuestion(rng);
       if (roll < 0.21) return makeCalendarLeapDayQuestion(rng);
-      if (roll < 0.29) return makeCalendarWeekQuestion(rng);
-      if (roll < 0.49) return makeCalendarSpanQuestion(rng);
-      if (roll < 0.89) return makeCalendarMonthLengthQuestion(rng);
+      if (roll < 0.27) return makeCalendarWeekQuestion(rng);
+      if (roll < 0.33) return makeCalendarMonthNameQuestion(rng);
+      if (roll < 0.53) return makeCalendarSpanQuestion(rng);
+      if (roll < 0.91) return makeCalendarMonthLengthQuestion(rng);
       return makeCalendarChoiceQuestion(rng);
     }
     return makeCalendarArithmeticQuestion(rng, slot === 3);
