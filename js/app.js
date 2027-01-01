@@ -1137,6 +1137,8 @@
     if (correct) Sound.correct(); else Sound.wrong();
     haptic(correct ? 12 : 30);
     render();
+    const continueButton = $('#view').querySelector('[data-action="continue-answer"]');
+    if (continueButton) continueButton.focus();
   }
 
   function continueAnswer() {
@@ -1146,13 +1148,18 @@
     if (state.session.index >= TOTAL_QUESTIONS) {
       completeSession();
       render();
+      const viewResult = $('#view').querySelector('[data-action="view-result"]');
+      if (viewResult) viewResult.focus();
       return;
     }
     if (state.session.index % QUESTIONS_PER_STATION === 0) {
       state.view = 'session';
       render();
+      const nextStation = $('#view').querySelector('[data-action="next-station"]');
+      if (nextStation) nextStation.focus();
     } else {
       renderQuestion();
+      focusFirstOption();
     }
   }
 
@@ -1165,6 +1172,12 @@
     state.feedback = null;
     state.answerLock = false;
     renderQuestion();
+    focusFirstOption();
+  }
+
+  function focusFirstOption() {
+    const option = $('#view').querySelector('.option');
+    if (option) option.focus();
   }
 
   function renderQuestion() {
