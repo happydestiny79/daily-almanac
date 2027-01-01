@@ -102,6 +102,7 @@ test('generated session includes the new station families', async ({ page }) => 
   expect(families.math.some((p) => /^What is \d+\/\d+ of \d+\?$/.test(p))).toBe(true);
   expect(families.math.some((p) => /^A recipe uses \d+ cups for \d+ servings\. How many cups for \d+ servings\?$/.test(p))).toBe(true);
   expect(families.math.some((p) => /^What is \d+ cents \+ \d+ cents\?$/.test(p))).toBe(true);
+  expect(families.math.some((p) => /^What is the average of \d+, \d+, and \d+\?$/.test(p))).toBe(true);
   expect(families.clock.some((p) => /What time (?:was it|will it be) \d+ hours (?:before|after)/.test(p))).toBe(true);
   expect(families.clock.some((p) => /How many minutes are between/.test(p))).toBe(true);
   expect(families.clock.some((p) => /^How many (?:seconds|minutes) are in /.test(p))).toBe(true);
@@ -109,7 +110,9 @@ test('generated session includes the new station families', async ({ page }) => 
   expect(families.calendar.some((p) => /How many days are between/.test(p))).toBe(true);
   expect(families.calendar.some((p) => /^What date is day \d+ of \d+\?$/.test(p))).toBe(true);
   expect(families.calendar.some((p) => /^What date is the last day of February \d+\?$/.test(p))).toBe(true);
+  expect(families.calendar.some((p) => /^What date is \d+ weeks after /.test(p))).toBe(true);
   expect(families.stroopPatterns.includes('wave')).toBe(true);
+  expect(families.stroopPatterns.includes('zigzag')).toBe(true);
   expect(families.clock.some((p) => /What time was it .* minutes before/.test(p))).toBe(true);
   expect(families.calendar.some((p) => /What date was .* days before/.test(p))).toBe(true);
 });
