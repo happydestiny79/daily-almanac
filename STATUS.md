@@ -14,12 +14,13 @@ _Updated: 2026-12-31 by peggyo_
 - Home uses a ritual strip and numbered, color-coded station rows, with icon tiles in the same station colors; results use color-coded stats and bars, tactile review cards, and a wax-seal stamp; the almanac page uses a ruled margin, red margin rule, and colored station rails. Motion is short and reduced-motion aware.
 - Results page: accuracy, elapsed time, per-station breakdown, a missed-question review (your answer vs correct), or an empty review when perfect, a stamp, and an encouraging note.
 - Third station pack: fraction-of math, minute-span clock arithmetic, and calendar day-span arithmetic rotate into the existing four stations.
+- Accessibility pass: modals now trap focus, label their dialog from the visible heading, close on Escape, and return focus to the opener. Service worker cache bumped to v11.
 - Pages shelf, calendar, stats, settings, and the Almanac+ demo store. Opened pages include a collapsible Review missed list when the day has misses.
 - Not playable yet: real store/payment and cloud sync; the store is a local demo.
 
 ## Test results
 
-- Suite: `npm test` → 29/29 passing (21 engine + 8 storage); `npm run test:e2e` → 8/8 passing, including the new results-review test, mobile/desktop full 20-question loops, and the station families.
+- Suite: `npm test` → 29/29 passing (21 engine + 8 storage); `npm run test:e2e` → 9/9 passing, including modal focus trapping/labels/focus return, the new results-review test, mobile/desktop full 20-question loops, and the station families.
 - Local visual run: six non-blank screenshots — home, results, and page at 390×844 and 1440×900 — generated in `test-results/ready-*.png`.
 - CI run: PR #26 checks `test` and `e2e` green (run 53083526055); merge CI 53083730371 and Pages 53083729150 green.
 - Screenshots: [PR #24 artifact](https://github.com/happydestiny79/daily-almanac/actions/runs/53055994597/artifacts/18366988994) — six non-blank states; home captures are the actual home page with ritual strip and four station rows, and results/page are one-miss states at phone/desktop.
