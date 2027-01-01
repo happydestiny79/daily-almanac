@@ -88,7 +88,8 @@
     { id: 'stripes', name: 'Stripes' },
     { id: 'dots', name: 'Dots' },
     { id: 'crosshatch', name: 'Crosshatch' },
-    { id: 'checker', name: 'Checker' }
+    { id: 'checker', name: 'Checker' },
+    { id: 'wave', name: 'Wave' }
   ];
 
   const pad2 = (n) => String(n).padStart(2, '0');
@@ -249,7 +250,7 @@
     return values.map((value) => ({ label: String(value), value: value }));
   }
 
-  const MATH_KINDS = ['addition', 'subtraction', 'multiplication', 'division', 'missing', 'three-add', 'multiply-ten', 'percent', 'rounding', 'ratio', 'fraction'];
+  const MATH_KINDS = ['addition', 'subtraction', 'multiplication', 'division', 'missing', 'three-add', 'multiply-ten', 'percent', 'rounding', 'ratio', 'money', 'fraction'];
 
   function makeMathQuestion(rng, slot, rotation) {
     const kind = MATH_KINDS[(slot + rotation) % MATH_KINDS.length];
@@ -313,6 +314,11 @@
       if (a % place === 0) a += 1;
       answer = Math.round(a / place) * place;
       prompt = 'What is ' + a + ' rounded to the nearest ' + place + '?';
+    } else if (kind === 'money') {
+      const a = randInt(rng, 100, 999);
+      const b = randInt(rng, 100, 999);
+      answer = a + b;
+      prompt = 'What is ' + a + ' cents + ' + b + ' cents?';
     } else if (kind === 'ratio') {
       const cups = randInt(rng, 1, 4);
       const servingsPerBatch = randInt(rng, 2, 8);
@@ -656,6 +662,31 @@
     };
   }
 
+  function makeCalendarLeapDayQuestion(rng) {
+    const year = pick(rng, [2024, 2028]);
+    const targetKey = year + '-02-29';
+    const dates = new Set([targetKey]);
+    let guard = 0;
+    while (dates.size < 4 && guard < 500) {
+      guard++;
+      const month = randInt(rng, 0, 11);
+      const day = randInt(rng, 1, daysInMonth(year, month));
+      const candidate = year + '-' + pad2(month + 1) + '-' + pad2(day);
+      if (candidate === targetKey) continue;
+      dates.add(candidate);
+    }
+    const options = shuffle(rng, Array.from(dates)).map((k) => ({
+      label: formatShortDate(k),
+      value: k
+    }));
+    return {
+      type: 'calendar',
+      prompt: 'What date is the last day of February ' + year + '?',
+      options: options,
+      correctIndex: options.findIndex((o) => o.value === targetKey)
+    };
+  }
+
   function makeCalendarSpanQuestion(rng) {
     const startYear = randInt(rng, 2024, 2027);
     const startMonth = randInt(rng, 0, 11);
@@ -678,8 +709,9 @@
     if (slot === 2) {
       const roll = rng();
       if (roll < 0.15) return makeCalendarDayOfYearQuestion(rng);
-      if (roll < 0.35) return makeCalendarSpanQuestion(rng);
-      if (roll < 0.75) return makeCalendarMonthLengthQuestion(rng);
+      if (roll < 0.23) return makeCalendarLeapDayQuestion(rng);
+      if (roll < 0.43) return makeCalendarSpanQuestion(rng);
+      if (roll < 0.83) return makeCalendarMonthLengthQuestion(rng);
       return makeCalendarChoiceQuestion(rng);
     }
     return makeCalendarArithmeticQuestion(rng, slot === 3);

@@ -82,16 +82,18 @@ test('generated session includes the new station families', async ({ page }) => 
     const math = [];
     const clock = [];
     const calendar = [];
-    for (let i = 0; i < 14; i++) {
+    const stroopPatterns = new Set();
+    for (let i = 0; i < 40; i++) {
       const date = new Date(Date.UTC(2026, 11, 27) + i * 86400000).toISOString().slice(0, 10);
-      const session = AlmanacEngine.generateSession(date);
+      const session = AlmanacEngine.generateSession(date, 'pattern');
       session.questions.forEach((q) => {
         if (q.type === 'math') math.push(q.prompt);
         if (q.type === 'clock') clock.push(q.prompt);
         if (q.type === 'calendar') calendar.push(q.prompt);
+        if (q.type === 'stroop') stroopPatterns.add(q.prompt.pattern);
       });
     }
-    return { math, clock, calendar };
+    return { math, clock, calendar, stroopPatterns: Array.from(stroopPatterns) };
   });
   expect(families.math.some((p) => /^\d+ \+ \d+ \+ \d+ = \?$/.test(p))).toBe(true);
   expect(families.math.some((p) => /^\d+ × 10 = \?$/.test(p))).toBe(true);
@@ -99,12 +101,15 @@ test('generated session includes the new station families', async ({ page }) => 
   expect(families.math.some((p) => /^What is \d+ rounded to the nearest (10|100)\?$/.test(p))).toBe(true);
   expect(families.math.some((p) => /^What is \d+\/\d+ of \d+\?$/.test(p))).toBe(true);
   expect(families.math.some((p) => /^A recipe uses \d+ cups for \d+ servings\. How many cups for \d+ servings\?$/.test(p))).toBe(true);
+  expect(families.math.some((p) => /^What is \d+ cents \+ \d+ cents\?$/.test(p))).toBe(true);
   expect(families.clock.some((p) => /What time (?:was it|will it be) \d+ hours (?:before|after)/.test(p))).toBe(true);
   expect(families.clock.some((p) => /How many minutes are between/.test(p))).toBe(true);
   expect(families.clock.some((p) => /^How many (?:seconds|minutes) are in /.test(p))).toBe(true);
   expect(families.calendar.some((p) => /^How many days are in \w+ \d+\?$/.test(p))).toBe(true);
   expect(families.calendar.some((p) => /How many days are between/.test(p))).toBe(true);
   expect(families.calendar.some((p) => /^What date is day \d+ of \d+\?$/.test(p))).toBe(true);
+  expect(families.calendar.some((p) => /^What date is the last day of February \d+\?$/.test(p))).toBe(true);
+  expect(families.stroopPatterns.includes('wave')).toBe(true);
   expect(families.clock.some((p) => /What time was it .* minutes before/.test(p))).toBe(true);
   expect(families.calendar.some((p) => /What date was .* days before/.test(p))).toBe(true);
 });

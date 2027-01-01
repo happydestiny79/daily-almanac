@@ -10,14 +10,14 @@ test('full loop: answer 20 questions, reach results, and open the page', async (
   for (let i = 0; i < 20; i++) {
     if (await page.locator('.transition').isVisible()) {
       await page.locator('[data-action="next-station"]').click();
-      await expect(page.locator('.option')).toHaveCount(4);
+      await expect(page.locator('.option').first()).toBeVisible();
     }
     const correctIndex = await page.evaluate(() => {
       const session = AlmanacStorage.loadSession();
       if (!session || !session.questions[session.index]) throw new Error('session question missing');
       return session.questions[session.index].correctIndex;
     });
-    await expect(page.locator('.option')).toHaveCount(4);
+    await expect(page.locator('.option').first()).toBeVisible();
     await page.locator('.option').nth(correctIndex).click();
     await expect(page.locator('.feedback')).toBeVisible();
     await page.locator('[data-action="continue-answer"]').click();

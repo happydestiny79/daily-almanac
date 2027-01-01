@@ -160,7 +160,8 @@
     stripes: '<path d="M-8 8 L8 -8 M-8 20 L8 4 M8 12 L16 -4 M8 28 L16 20" stroke="#3b342c" stroke-width="7"></path>',
     dots: '<circle cx="6" cy="6" r="3.4" fill="#3b342c"></circle><circle cx="18" cy="18" r="3.4" fill="#3b342c"></circle>',
     crosshatch: '<path d="M-8 8 L8 -8 M-8 20 L8 4 M8 12 L16 -4 M8 28 L16 20 M-8 20 L8 8 M-8 32 L8 20 M8 20 L16 8 M8 36 L16 24" stroke="#3b342c" stroke-width="4"></path>',
-    checker: '<rect width="12" height="12" fill="#3b342c"></rect><rect x="12" y="12" width="12" height="12" fill="#3b342c"></rect>'
+    checker: '<rect width="12" height="12" fill="#3b342c"></rect><rect x="12" y="12" width="12" height="12" fill="#3b342c"></rect>',
+    wave: '<path d="M-8 12 Q-2 0 4 12 T16 12 T28 12" fill="none" stroke="#3b342c" stroke-width="5"></path>'
   };
 
   function patternWordSVG(word, patternId, patternName, roundIndex) {
