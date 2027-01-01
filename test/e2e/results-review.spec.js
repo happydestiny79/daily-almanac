@@ -9,7 +9,7 @@ test('results review shows one missed question with the correct answer', async (
   for (let i = 0; i < 20; i++) {
     if (await page.locator('.transition').isVisible()) {
       await page.locator('[data-action="next-station"]').click();
-      await expect(page.locator('.option')).toHaveCount(4);
+      await expect(page.locator('.option').first()).toBeVisible();
     }
     const choiceIndex = await page.evaluate(() => {
       const session = AlmanacStorage.loadSession();

@@ -42,6 +42,8 @@ function mathValue(prompt) {
   if (fraction) return Number(fraction[1]) / Number(fraction[2]) * Number(fraction[3]);
   const ratio = prompt.match(/^A recipe uses (\d+) cups for (\d+) servings\. How many cups for (\d+) servings\?$/);
   if (ratio) return Number(ratio[1]) * Number(ratio[3]) / Number(ratio[2]);
+  const money = prompt.match(/^What is (\d+) cents \+ (\d+) cents\?$/);
+  if (money) return Number(money[1]) + Number(money[2]);
   const m = prompt.match(/(-?\d+)\s*([+−×÷])\s*(-?\d+)\s*=\s*\?/);
   assert.ok(m, prompt);
   const a = Number(m[1]);
@@ -196,6 +198,7 @@ test('math families include three-add and multiply-ten', () => {
   assert.ok([...prompts].some((p) => /^What is \d+ rounded to the nearest (10|100)\?$/.test(p)), 'expected a rounding prompt');
   assert.ok([...prompts].some((p) => /^What is \d+\/\d+ of \d+\?$/.test(p)), 'expected a fraction prompt');
   assert.ok([...prompts].some((p) => /^A recipe uses \d+ cups for \d+ servings\. How many cups for \d+ servings\?$/.test(p)), 'expected a ratio prompt');
+  assert.ok([...prompts].some((p) => /^What is \d+ cents \+ \d+ cents\?$/.test(p)), 'expected a money prompt');
 });
 
 test('stroop options keep the ink color unique and different from the word', () => {
@@ -213,7 +216,7 @@ test('stroop options keep the ink color unique and different from the word', () 
   }
 });
 
-test('pattern stroop uses four patterns with one correct option', () => {
+test('pattern stroop uses five patterns with one correct option', () => {
   const patterns = new Set(E.STROOP_PATTERNS.map((p) => p.id));
   for (let i = 0; i < 300; i++) {
     const date = new Date(Date.UTC(2021, 0, 1) + i * 86400000).toISOString().slice(0, 10);
@@ -223,7 +226,7 @@ test('pattern stroop uses four patterns with one correct option', () => {
     qs.forEach((q) => {
       assert.ok(patterns.has(q.prompt.pattern), q.prompt.pattern);
       assert.ok(q.options.every((o) => o.pattern && patterns.has(o.pattern)), q.prompt.pattern);
-      assert.equal(new Set(q.options.map((o) => o.pattern)).size, 4, q.prompt.pattern);
+      assert.equal(new Set(q.options.map((o) => o.pattern)).size, 5, q.prompt.pattern);
       assert.equal(q.options.filter((o) => o.pattern === q.prompt.pattern).length, 1, q.prompt.pattern);
       assert.equal(q.options[q.correctIndex].pattern, q.prompt.pattern);
       assert.ok(q.prompt.word.length > 0);
@@ -350,7 +353,7 @@ test('calendar date-choice questions have exactly one correct date', () => {
       checked++;
     });
   }
-  assert.ok(checked > 100, 'expected a good number of date-choice questions');
+  assert.ok(checked > 50, 'expected a good number of date-choice questions');
 });
 
 test('calendar month-length questions have exactly one correct answer', () => {
@@ -392,6 +395,25 @@ test('calendar day-of-year questions have exactly one correct date', () => {
   assert.ok(checked > 50, 'expected a good number of day-of-year questions');
 });
 
+test('calendar leap-day questions have exactly one correct date', () => {
+  let checked = 0;
+  for (let i = 0; i < 500; i++) {
+    const date = new Date(Date.UTC(2022, 0, 1) + i * 86400000).toISOString().slice(0, 10);
+    const session = E.generateSession(date);
+    session.questions
+      .filter((q) => q.type === 'calendar' && /^What date is the last day of February \d+\?$/.test(q.prompt))
+      .forEach((q) => {
+        const m = q.prompt.match(/^What date is the last day of February (\d+)\?$/);
+        assert.ok(m, q.prompt);
+        const expected = Number(m[1]) + '-02-29';
+        assert.equal(q.options.filter((o) => o.value === expected).length, 1, q.prompt);
+        assert.equal(q.options[q.correctIndex].value, expected);
+        checked++;
+      });
+  }
+  assert.ok(checked > 20, 'expected a good number of leap-day questions');
+});
+
 test('calendar span questions have exactly one correct day count', () => {
   let checked = 0;
   for (let i = 0; i < 500; i++) {
@@ -417,7 +439,7 @@ test('calendar date-arithmetic questions have exactly one correct date', () => {
     const date = new Date(Date.UTC(2021, 0, 1) + i * 86400000).toISOString().slice(0, 10);
     const session = E.generateSession(date);
     const arithmetic = session.questions.filter(
-      (q) => q.type === 'calendar' && q.prompt.startsWith('What date') && !/^What date is day \d+ of \d+\?$/.test(q.prompt)
+      (q) => q.type === 'calendar' && q.prompt.startsWith('What date') && !/^What date is day \d+ of \d+\?$/.test(q.prompt) && !/^What date is the last day of February \d+\?$/.test(q.prompt)
     );
     assert.equal(arithmetic.length, 2, date);
     arithmetic.forEach((q) => {

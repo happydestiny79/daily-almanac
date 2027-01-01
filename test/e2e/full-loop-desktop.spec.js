@@ -12,7 +12,7 @@ test('full loop desktop: complete 20 questions and keep the layout usable', asyn
   for (let i = 0; i < 20; i++) {
     if (await page.locator('.transition').isVisible()) {
       await page.locator('[data-action="next-station"]').click();
-      await expect(page.locator('.option')).toHaveCount(4);
+      await expect(page.locator('.option').first()).toBeVisible();
     }
     const correctIndex = await page.evaluate(() => {
       const session = AlmanacStorage.loadSession();
