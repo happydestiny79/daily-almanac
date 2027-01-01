@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daily-almanac-v10';
+const CACHE_NAME = 'daily-almanac-v11';
 const ASSETS = [
   './',
   './index.html',

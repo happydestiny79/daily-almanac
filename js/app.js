@@ -1037,11 +1037,37 @@
     }
   }
 
+  let modalSeq = 0;
+  let modalReturnFocus = null;
+
   function openModal(html) {
     const root = $('#modalRoot');
-    root.innerHTML = '<div class="modal-backdrop" data-action="modal-backdrop"></div><div class="modal" role="dialog" aria-modal="true">' + html + '</div>';
+    const titleId = 'modal-title-' + (++modalSeq);
+    const titled = html.replace('<h2>', '<h2 id="' + titleId + '">');
+    root.innerHTML = '<div class="modal-backdrop" data-action="modal-backdrop"></div><div class="modal" role="dialog" aria-modal="true" aria-labelledby="' + titleId + '">' + titled + '</div>';
     root.hidden = false;
     document.body.classList.add('modal-open');
+    modalReturnFocus = document.activeElement;
+    root.onkeydown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeModal();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = Array.from(root.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+        .filter((el) => !el.disabled && el.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !root.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
     const focusable = root.querySelector('button, [href], input, select, textarea');
     if (focusable) focusable.focus();
   }
@@ -1050,7 +1076,11 @@
     const root = $('#modalRoot');
     root.hidden = true;
     root.innerHTML = '';
+    root.onkeydown = null;
     document.body.classList.remove('modal-open');
+    const target = modalReturnFocus;
+    modalReturnFocus = null;
+    if (target && document.contains(target) && typeof target.focus === 'function') target.focus();
   }
 
   function showToast(message) {
