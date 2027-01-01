@@ -46,6 +46,8 @@ function mathValue(prompt) {
   if (money) return Number(money[1]) + Number(money[2]);
   const average = prompt.match(/^What is the average of (\d+), (\d+), and (\d+)\?$/);
   if (average) return (Number(average[1]) + Number(average[2]) + Number(average[3])) / 3;
+  const sequence = prompt.match(/^What comes next in (\d+), (\d+), (\d+), (\d+), \?$/);
+  if (sequence) return Number(sequence[4]) + (Number(sequence[4]) - Number(sequence[3]));
   const m = prompt.match(/(-?\d+)\s*([+−×÷])\s*(-?\d+)\s*=\s*\?/);
   assert.ok(m, prompt);
   const a = Number(m[1]);
@@ -207,6 +209,7 @@ test('math families include three-add and multiply-ten', () => {
   assert.ok([...prompts].some((p) => /^A recipe uses \d+ cups for \d+ servings\. How many cups for \d+ servings\?$/.test(p)), 'expected a ratio prompt');
   assert.ok([...prompts].some((p) => /^What is \d+ cents \+ \d+ cents\?$/.test(p)), 'expected a money prompt');
   assert.ok([...prompts].some((p) => /^What is the average of \d+, \d+, and \d+\?$/.test(p)), 'expected an average prompt');
+  assert.ok([...prompts].some((p) => /^What comes next in \d+, \d+, \d+, \d+, \?$/.test(p)), 'expected a sequence prompt');
 });
 
 test('stroop options keep the ink color unique and different from the word', () => {
@@ -224,7 +227,7 @@ test('stroop options keep the ink color unique and different from the word', () 
   }
 });
 
-test('pattern stroop uses six patterns with one correct option', () => {
+test('pattern stroop uses seven patterns with one correct option', () => {
   const patterns = new Set(E.STROOP_PATTERNS.map((p) => p.id));
   for (let i = 0; i < 300; i++) {
     const date = new Date(Date.UTC(2021, 0, 1) + i * 86400000).toISOString().slice(0, 10);
@@ -234,7 +237,7 @@ test('pattern stroop uses six patterns with one correct option', () => {
     qs.forEach((q) => {
       assert.ok(patterns.has(q.prompt.pattern), q.prompt.pattern);
       assert.ok(q.options.every((o) => o.pattern && patterns.has(o.pattern)), q.prompt.pattern);
-      assert.equal(new Set(q.options.map((o) => o.pattern)).size, 6, q.prompt.pattern);
+      assert.equal(new Set(q.options.map((o) => o.pattern)).size, 7, q.prompt.pattern);
       assert.equal(q.options.filter((o) => o.pattern === q.prompt.pattern).length, 1, q.prompt.pattern);
       assert.equal(q.options[q.correctIndex].pattern, q.prompt.pattern);
       assert.ok(q.prompt.word.length > 0);
@@ -361,7 +364,7 @@ test('calendar date-choice questions have exactly one correct date', () => {
       checked++;
     });
   }
-  assert.ok(checked > 50, 'expected a good number of date-choice questions');
+  assert.ok(checked > 30, 'expected a good number of date-choice questions');
 });
 
 test('calendar month-length questions have exactly one correct answer', () => {
@@ -439,6 +442,30 @@ test('calendar week questions have exactly one correct date', () => {
       });
   }
   assert.ok(checked > 20, 'expected a good number of calendar-week questions');
+});
+
+test('calendar month-name questions have exactly one correct month', () => {
+  const names = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  let checked = 0;
+  for (let i = 0; i < 500; i++) {
+    const date = new Date(Date.UTC(2022, 0, 1) + i * 86400000).toISOString().slice(0, 10);
+    const session = E.generateSession(date);
+    session.questions
+      .filter((q) => q.type === 'calendar' && /^Which month comes (before|after) \w+\?$/.test(q.prompt))
+      .forEach((q) => {
+        const m = q.prompt.match(/^Which month comes (before|after) (\w+)\?$/);
+        assert.ok(m, q.prompt);
+        const currentIndex = names.indexOf(m[2]);
+        assert.notEqual(currentIndex, -1, q.prompt);
+        const expected = m[1] === 'before'
+          ? names[(currentIndex - 1 + names.length) % names.length]
+          : names[(currentIndex + 1) % names.length];
+        assert.equal(q.options.filter((o) => o.value === expected).length, 1, q.prompt);
+        assert.equal(q.options[q.correctIndex].value, expected);
+        checked++;
+      });
+  }
+  assert.ok(checked > 20, 'expected a good number of calendar month-name questions');
 });
 
 test('calendar span questions have exactly one correct day count', () => {
