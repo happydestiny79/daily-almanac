@@ -163,7 +163,8 @@
     checker: '<rect width="12" height="12" fill="#3b342c"></rect><rect x="12" y="12" width="12" height="12" fill="#3b342c"></rect>',
     wave: '<path d="M-8 12 Q-2 0 4 12 T16 12 T28 12" fill="none" stroke="#3b342c" stroke-width="5"></path>',
     zigzag: '<path d="M-8 16 L0 4 L8 16 L16 4 L24 16" fill="none" stroke="#3b342c" stroke-width="5"></path>',
-    plaid: '<path d="M-4 0 L-4 24 M4 0 L4 24 M12 0 L12 24 M20 0 L20 24 M0 -4 L24 -4 M0 4 L24 4 M0 12 L24 12 M0 20 L24 20" fill="none" stroke="#3b342c" stroke-width="3"></path>'
+    plaid: '<path d="M-4 0 L-4 24 M4 0 L4 24 M12 0 L12 24 M20 0 L20 24 M0 -4 L24 -4 M0 4 L24 4 M0 12 L24 12 M0 20 L24 20" fill="none" stroke="#3b342c" stroke-width="3"></path>',
+    spiral: '<path d="M12 20 C6 20 6 8 12 8 C18 8 18 20 12 20 C8 20 8 12 12 12 C16 12 16 16 12 16" fill="none" stroke="#3b342c" stroke-width="4"></path>'
   };
 
   function patternWordSVG(word, patternId, patternName, roundIndex) {

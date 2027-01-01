@@ -91,7 +91,8 @@
     { id: 'checker', name: 'Checker' },
     { id: 'wave', name: 'Wave' },
     { id: 'zigzag', name: 'Zigzag' },
-    { id: 'plaid', name: 'Plaid' }
+    { id: 'plaid', name: 'Plaid' },
+    { id: 'spiral', name: 'Spiral' }
   ];
 
   const pad2 = (n) => String(n).padStart(2, '0');
@@ -252,7 +253,7 @@
     return values.map((value) => ({ label: String(value), value: value }));
   }
 
-  const MATH_KINDS = ['addition', 'subtraction', 'multiplication', 'division', 'missing', 'three-add', 'multiply-ten', 'percent', 'rounding', 'ratio', 'money', 'average', 'sequence', 'fraction'];
+  const MATH_KINDS = ['addition', 'subtraction', 'multiplication', 'division', 'missing', 'three-add', 'multiply-ten', 'percent', 'rounding', 'ratio', 'money', 'average', 'sequence', 'order', 'fraction'];
 
   function makeMathQuestion(rng, slot, rotation) {
     const kind = MATH_KINDS[(slot + rotation) % MATH_KINDS.length];
@@ -354,6 +355,12 @@
       const terms = [0, 1, 2, 3].map((i) => start + i * step);
       answer = start + 4 * step;
       prompt = 'What comes next in ' + terms.join(', ') + ', ?';
+    } else if (kind === 'order') {
+      const a = randInt(rng, 2, 9);
+      const b = randInt(rng, 2, 9);
+      const c = randInt(rng, 2, 9);
+      answer = a + b * c;
+      prompt = a + ' + ' + b + ' × ' + c + ' = ?';
     } else if (kind === 'fraction') {
       const fraction = pick(rng, [{ n: 1, d: 2 }, { n: 1, d: 4 }, { n: 3, d: 4 }]);
       const base = randInt(rng, 2, 30) * fraction.d;
@@ -765,6 +772,27 @@
     };
   }
 
+  function makeCalendarWeekdayQuestion(rng) {
+    const year = randInt(rng, 2024, 2028);
+    const month = randInt(rng, 0, 11);
+    const day = randInt(rng, 1, daysInMonth(year, month));
+    const baseKey = year + '-' + pad2(month + 1) + '-' + pad2(day);
+    const days = randInt(rng, 1, 30);
+    const targetKey = shiftDateKey(baseKey, days);
+    const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const answer = weekdays[new Date(Date.UTC(year, month, day) + days * 86400000).getUTCDay()];
+    const options = shuffle(rng, weekdays.slice()).map((name) => ({
+      label: name,
+      value: name
+    }));
+    return {
+      type: 'calendar',
+      prompt: 'What day of the week is ' + days + ' days after ' + formatLongDate(baseKey) + '?',
+      options: options,
+      correctIndex: options.findIndex((option) => option.value === answer)
+    };
+  }
+
   function makeCalendarSpanQuestion(rng) {
     const startYear = randInt(rng, 2024, 2027);
     const startMonth = randInt(rng, 0, 11);
@@ -790,8 +818,9 @@
       if (roll < 0.21) return makeCalendarLeapDayQuestion(rng);
       if (roll < 0.27) return makeCalendarWeekQuestion(rng);
       if (roll < 0.33) return makeCalendarMonthNameQuestion(rng);
-      if (roll < 0.53) return makeCalendarSpanQuestion(rng);
-      if (roll < 0.91) return makeCalendarMonthLengthQuestion(rng);
+      if (roll < 0.40) return makeCalendarWeekdayQuestion(rng);
+      if (roll < 0.60) return makeCalendarSpanQuestion(rng);
+      if (roll < 0.93) return makeCalendarMonthLengthQuestion(rng);
       return makeCalendarChoiceQuestion(rng);
     }
     return makeCalendarArithmeticQuestion(rng, slot === 3);
