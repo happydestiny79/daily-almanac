@@ -757,25 +757,18 @@
     ctx.font = '22px Georgia, serif';
     ctx.fillText(E.formatShortDate(r.date), 850, 1155);
 
-    const image = canvas.toDataURL('image/png');
-    openModal(
-      '<div class="modal-head"><h2>Share your day</h2><p>Save this card or download it to send later.</p></div>' +
-      '<div class="share-card-modal"><img id="share-card-image" src="' + image + '" alt="Daily Almanac share card for ' + esc(E.formatLongDate(r.date)) + '"></div>' +
-      '<div class="modal-actions"><a id="share-card-download" class="btn btn-primary" href="' + image + '" download="daily-almanac-' + esc(r.date) + '.png">Download card</a><button class="btn btn-ghost" data-action="close-modal">Close</button></div>'
-    );
-  }
-
-  function downloadShareCard() {
-    const image = $('#share-card-image');
-    if (!image || !image.src) return;
-    const r = state.result;
-    const link = document.createElement('a');
-    link.href = image.src;
-    link.download = 'daily-almanac-' + (r ? r.date : 'today') + '.png';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    showToast('Card downloaded');
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        showToast('Could not create the card');
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      openModal(
+        '<div class="modal-head"><h2>Share your day</h2><p>Save this card or download it to send later.</p></div>' +
+        '<div class="share-card-modal"><img id="share-card-image" src="' + url + '" alt="Daily Almanac share card for ' + esc(E.formatLongDate(r.date)) + '"></div>' +
+        '<div class="modal-actions"><a id="share-card-download" class="btn btn-primary" href="' + url + '" download="daily-almanac-' + esc(r.date) + '.png">Download card</a><button class="btn btn-ghost" data-action="close-modal">Close</button></div>'
+      );
+    }, 'image/png');
   }
 
   function calendarHTML() {
@@ -1646,10 +1639,6 @@
     }
     if (action === 'share-card') {
       openShareCard();
-      return;
-    }
-    if (action === 'download-share-card') {
-      downloadShareCard();
       return;
     }
     if (action === 'calendar-back') {
